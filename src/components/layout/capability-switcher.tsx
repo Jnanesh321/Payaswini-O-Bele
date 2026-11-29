@@ -15,6 +15,9 @@ import {
   User,
   ShieldCheck,
   ExternalLink,
+  Wheat,
+  Tractor,
+  Wrench,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -26,7 +29,7 @@ interface RoleMeta {
   shortLabel: string
   description: string
   href: string
-  icon: string
+  icon: React.ComponentType<{ className?: string }>
   badgeColor: string
 }
 
@@ -37,7 +40,7 @@ const ROLES: RoleMeta[] = [
     shortLabel: "Farmer",
     description: "Browse & rent tools with doorstep delivery",
     href: "/tools",
-    icon: "🌾",
+    icon: Wheat,
     badgeColor: "bg-[#2D5016]/10 text-[#2D5016] border-[#2D5016]/20",
   },
   {
@@ -46,7 +49,7 @@ const ROLES: RoleMeta[] = [
     shortLabel: "Tool Owner",
     description: "Manage fleet, rental requests & earnings",
     href: "/owner",
-    icon: "🚜",
+    icon: Tractor,
     badgeColor: "bg-[#C85A32]/10 text-[#C85A32] border-[#C85A32]/20",
   },
   {
@@ -55,7 +58,7 @@ const ROLES: RoleMeta[] = [
     shortLabel: "Operator",
     description: "Accept machine bookings & track shifts",
     href: "/operator",
-    icon: "🔧",
+    icon: Wrench,
     badgeColor: "bg-[#D4A017]/15 text-[#8B6508] border-[#D4A017]/30",
   },
 ]
@@ -187,7 +190,7 @@ export function CapabilitySwitcher({
                         : "bg-muted/40 text-muted-foreground hover:bg-muted border border-dashed border-border"
                     )}
                   >
-                    <span className="text-lg leading-none">{role.icon}</span>
+                    <role.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span className="mt-1 text-[11px] font-bold leading-tight">
                       {role.shortLabel}
                     </span>
@@ -252,7 +255,7 @@ export function CapabilitySwitcher({
           onClick={() => setIsOpen(!isOpen)}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D9C9] bg-white px-2.5 py-1 text-xs font-bold text-[#143626] shadow-sm transition hover:bg-[#FAF7F0] focus:outline-none"
         >
-          <span>{currentRoleMeta.icon}</span>
+          <currentRoleMeta.icon className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
           <span className="max-w-[70px] truncate sm:max-w-none">{currentRoleMeta.shortLabel}</span>
           <ChevronDown
             className={cn(
@@ -304,7 +307,7 @@ export function CapabilitySwitcher({
                       )}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-base">{role.icon}</span>
+                        <role.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                         <div>
                           <p className="font-semibold leading-tight">{role.title}</p>
                           <p className="text-[10px] text-muted-foreground leading-tight">
@@ -383,7 +386,7 @@ export function CapabilitySwitcher({
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 rounded-full border border-[#D5D9C9] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#143626] shadow-sm transition hover:border-[#2D5016] hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#2D5016]/20"
       >
-        <span className="text-sm leading-none">{currentRoleMeta.icon}</span>
+        <currentRoleMeta.icon className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
         <span className="hidden md:inline font-bold">{currentRoleMeta.shortLabel}</span>
         <ChevronDown
           className={cn(
@@ -444,7 +447,7 @@ export function CapabilitySwitcher({
                     )}
                   >
                     <div className="flex items-start gap-2.5">
-                      <span className="text-lg leading-none mt-0.5">{role.icon}</span>
+                      <role.icon className="h-5 w-5 shrink-0 text-primary mt-0.5" aria-hidden="true" />
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs font-bold text-[#143626] leading-tight">

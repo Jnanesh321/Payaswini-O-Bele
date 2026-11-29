@@ -3,7 +3,7 @@
 import { useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
-import { ArrowLeft, HelpCircle, Camera, ImageIcon, Check, Loader2, Plus, Minus, X } from "lucide-react"
+import { ArrowLeft, HelpCircle, Camera, ImageIcon, Check, Loader2, Plus, Minus, X, Lightbulb } from "lucide-react"
 import { Button } from "@/components/ui"
 import { ToolCategory } from "@prisma/client"
 import { useSession } from "@/components/providers/session-provider"
@@ -404,8 +404,9 @@ export default function AddToolPage() {
                 </div>
               </div>
             </div>
-            <p className="text-[10px] text-[#5C4A37]/80">
-              💡 Platform guardrails: ₹100 – ₹15,000/day. You decide your rate; admin reviews quality before activating.
+            <p className="text-[10px] text-[#5C4A37]/80 flex items-start gap-1.5">
+              <Lightbulb size={13} className="shrink-0 mt-0.5 text-amber-600" />
+              <span>Platform guardrails: ₹100 – ₹15,000/day. You decide your rate; admin reviews quality before activating.</span>
             </p>
           </div>
 

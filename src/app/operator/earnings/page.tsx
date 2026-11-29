@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import { Sparkles } from "lucide-react"
 import OperatorShell from "../_components/operator-shell"
 
 type Period = "today" | "week" | "month"
@@ -136,7 +137,9 @@ export default function OperatorEarningsPage() {
           <section className="flex flex-col gap-2.5">
             {data.payouts.map((p) => (
               <div key={p.id} className="flex items-start gap-3 rounded-[18px] border border-border bg-card p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted text-lg text-secondary">✦</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted text-secondary">
+                  <Sparkles size={16} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-bold text-foreground">{p.tool}</p>
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">{p.farmer} · {formatDate(p.date)}</p>

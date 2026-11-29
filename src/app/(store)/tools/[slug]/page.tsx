@@ -12,6 +12,7 @@ import {
   User as UserIcon,
   Wrench,
   Loader2,
+  Star,
 } from "lucide-react"
 import { useCartStore } from "@/store/cart"
 import { formatPrice, calculateRentalPrice, getLocaleName, getLocaleDescription } from "@/lib/utils"
@@ -246,7 +247,14 @@ export default function ToolDetailPage() {
               <span className="text-xs text-muted-foreground"> / day</span>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-              {activeDeposit > 0 ? `Deposit: ${fp(activeDeposit)}` : "✓ Zero Deposit"}
+              {activeDeposit > 0 ? (
+                `Deposit: ${fp(activeDeposit)}`
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <Check size={11} className="shrink-0" />
+                  <span>Zero Deposit</span>
+                </span>
+              )}
             </span>
           </div>
 
@@ -316,7 +324,9 @@ export default function ToolDetailPage() {
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-xs text-foreground">{offer.ownerName}</span>
-                            <span className="rounded bg-accent/20 px-1 text-[9px] font-bold text-accent">✓</span>
+                            <span className="rounded bg-accent/20 px-1 py-0.5 text-[9px] font-bold text-accent inline-flex items-center">
+                              <Check size={9} className="shrink-0" />
+                            </span>
                           </div>
                           <span className="text-[10px] text-muted-foreground">{offer.ownerLocation}</span>
                         </div>
@@ -338,8 +348,9 @@ export default function ToolDetailPage() {
                         </div>
                         <div className="flex items-center justify-between text-[10px]">
                           <span className="text-muted-foreground">Owner Rating:</span>
-                          <span className="font-semibold text-amber-600 dark:text-amber-400">
-                            ⭐ {offer.rating.toFixed(1)} ({offer.reviewCount} rentals)
+                          <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
+                            <Star size={11} className="fill-amber-500 text-amber-500 shrink-0" />
+                            <span>{offer.rating.toFixed(1)} ({offer.reviewCount} rentals)</span>
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[10px]">

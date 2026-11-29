@@ -2,7 +2,14 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Mic, MicOff, X, Volume2, Sparkles, CheckCircle2 } from "lucide-react"
+import { Mic, MicOff, X, Volume2, Sparkles, CheckCircle2, Tractor, Languages } from "lucide-react"
+import {
+  PowerTillerIcon,
+  HarvestingPoleIcon,
+  BrushCutterIcon,
+  SprayerIcon,
+  WaterPumpIcon,
+} from "@/components/icons/farm-icons"
 
 interface VoiceSearchModalProps {
   isOpen: boolean
@@ -12,12 +19,12 @@ interface VoiceSearchModalProps {
 }
 
 const POPULAR_VOICE_PROMPTS = [
-  { en: "Power Tiller", kn: "ಪವರ್ ಟಿಲ್ಲರ್", icon: "🚜" },
-  { en: "Arecanut Pole", kn: "ಅಡಿಕೆ ಮರ ಕೊಯ್ಲು ಯಂತ್ರ", icon: "🌴" },
-  { en: "Brush Cutter", kn: "ಕಳೆ ಕತ್ತರಿಸುವ ಯಂತ್ರ", icon: "🌿" },
-  { en: "Sprayer", kn: "ಔಷಧ ಸಿಂಪಡಿಸುವ ಸ್ಪ್ರೇಯರ್", icon: "💧" },
-  { en: "Tractor", kn: "ಟ್ರ್ಯಾಕ್ಟರ್", icon: "🚜" },
-  { en: "Water Pump", kn: "ವಾಟರ್ ಪಂಪ್", icon: "⚡" },
+  { en: "Power Tiller", kn: "ಪವರ್ ಟಿಲ್ಲರ್", icon: PowerTillerIcon },
+  { en: "Arecanut Pole", kn: "ಅಡಿಕೆ ಮರ ಕೊಯ್ಲು ಯಂತ್ರ", icon: HarvestingPoleIcon },
+  { en: "Brush Cutter", kn: "ಕಳೆ ಕತ್ತರಿಸುವ ಯಂತ್ರ", icon: BrushCutterIcon },
+  { en: "Sprayer", kn: "ಔಷಧ ಸಿಂಪಡಿಸುವ ಸ್ಪ್ರೇಯರ್", icon: SprayerIcon },
+  { en: "Tractor", kn: "ಟ್ರ್ಯಾಕ್ಟರ್", icon: Tractor },
+  { en: "Water Pump", kn: "ವಾಟರ್ ಪಂಪ್", icon: WaterPumpIcon },
 ]
 
 export function VoiceSearchModal({
@@ -189,7 +196,10 @@ export function VoiceSearchModal({
                 onClick={() => setLang(lang === "kn-IN" ? "en-IN" : "kn-IN")}
                 className="rounded-lg border border-border px-2 py-0.5 text-[10px] font-bold text-primary hover:bg-muted"
               >
-                {lang === "kn-IN" ? "🇮🇳 ಕನ್ನಡ" : "🌐 English"}
+                <span className="inline-flex items-center gap-1">
+                  <Languages size={12} className="shrink-0" />
+                  <span>{lang === "kn-IN" ? "ಕನ್ನಡ" : "English"}</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -298,7 +308,7 @@ export function VoiceSearchModal({
                     }}
                     className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground hover:border-primary/50 hover:bg-primary/5 transition active:scale-95"
                   >
-                    <span>{prompt.icon}</span>
+                    <prompt.icon className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                     <span>{label}</span>
                   </button>
                 )

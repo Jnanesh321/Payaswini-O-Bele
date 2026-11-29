@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Phone,
   Calendar,
+  Wrench,
 } from "lucide-react"
 
 interface CapabilityItem {
@@ -95,7 +96,8 @@ export default function OperatorProfilePage() {
               </p>
               <div className="mt-1.5 flex items-center gap-1">
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#D4A017]/15 px-2 py-0.5 text-[10px] font-bold text-[#8B6508]">
-                  🔧 Certified Operator
+                  <Wrench size={11} className="shrink-0" />
+                  <span>Certified Operator</span>
                 </span>
               </div>
             </div>

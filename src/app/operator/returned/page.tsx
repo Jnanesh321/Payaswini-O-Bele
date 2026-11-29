@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation"
 import { Suspense } from "react"
 import Link from "next/link"
+import { CheckCircle2 } from "lucide-react"
 import { useOperatorBooking } from "../_components/use-operator-booking"
 
 function OperatorReturnedInner() {
@@ -23,7 +24,9 @@ function OperatorReturnedInner() {
           </div>
         ) : (
           <>
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent bg-primary/10 text-3xl text-primary">✓</div>
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent bg-primary/10 text-primary">
+              <CheckCircle2 size={36} />
+            </div>
             <h1 className="font-display text-2xl font-bold text-foreground">Tool returned</h1>
             {booking && (
               <p className="text-sm font-semibold text-muted-foreground">{booking.tool.name} · {booking.bookingRef}</p>

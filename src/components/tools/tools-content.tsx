@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
+import { Tractor } from "lucide-react"
 import { Skeleton } from "@/components/ui"
 import { ToolCard } from "./tool-card"
 import { FilterSidebar } from "./filter-sidebar"
@@ -175,7 +176,9 @@ export function ToolsContent() {
             exit={{ opacity: 0 }}
             className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 py-16 text-center"
           >
-            <span className="text-3xl mb-2">🚜</span>
+            <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <Tractor size={28} />
+            </div>
             <p className="font-display text-base font-bold text-foreground">No tools found</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Try changing your search term or adjusting filters

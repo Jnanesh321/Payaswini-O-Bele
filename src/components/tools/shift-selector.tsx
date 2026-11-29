@@ -1,12 +1,13 @@
 "use client"
 
-import { Clock } from "lucide-react"
+import React from "react"
+import { Clock, Sunrise, Sun, Tractor, Zap } from "lucide-react"
 
 export type ShiftType = "MORNING" | "AFTERNOON" | "FULL_DAY" | "MULTI_DAY"
 
 export interface ShiftOption {
   id: ShiftType
-  icon: string
+  icon: React.ComponentType<{ className?: string }>
   labelEn: string
   labelKn: string
   timeEn: string
@@ -18,7 +19,7 @@ export interface ShiftOption {
 export const FARM_SHIFTS: ShiftOption[] = [
   {
     id: "MORNING",
-    icon: "🌅",
+    icon: Sunrise,
     labelEn: "Morning Shift",
     labelKn: "ಬೆಳಗಿನ ಪಾಳಿ",
     timeEn: "6:00 AM – 12:00 PM",
@@ -28,7 +29,7 @@ export const FARM_SHIFTS: ShiftOption[] = [
   },
   {
     id: "AFTERNOON",
-    icon: "☀️",
+    icon: Sun,
     labelEn: "Afternoon Shift",
     labelKn: "ಮಧ್ಯಾಹ್ನದ ಪಾಳಿ",
     timeEn: "1:00 PM – 6:30 PM",
@@ -37,7 +38,7 @@ export const FARM_SHIFTS: ShiftOption[] = [
   },
   {
     id: "FULL_DAY",
-    icon: "🚜",
+    icon: Tractor,
     labelEn: "Full Day",
     labelKn: "ಪೂರ್ಣ ದಿನ",
     timeEn: "6:00 AM – 6:00 PM",
@@ -47,7 +48,7 @@ export const FARM_SHIFTS: ShiftOption[] = [
   },
   {
     id: "MULTI_DAY",
-    icon: "⚡",
+    icon: Zap,
     labelEn: "2-Day Intensive",
     labelKn: "2-ದಿನದ ಪ್ಯಾಕೇಜ್",
     timeEn: "2 Full Days",
@@ -114,7 +115,7 @@ export function ShiftSelector({
               )}
 
               <div className="flex items-center gap-1.5">
-                <span className="text-base leading-none">{shift.icon}</span>
+                <shift.icon className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                 <span className="font-display text-xs font-bold text-foreground">
                   {locale === "kn" ? shift.labelKn : shift.labelEn}
                 </span>

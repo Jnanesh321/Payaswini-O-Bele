@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { Package, ArrowRight, ChevronRight } from "lucide-react"
+import { Package, ArrowRight, ChevronRight, Wheat } from "lucide-react"
 import { Button, Card, Badge, Skeleton } from "@/components/ui"
 import { bookingStatusLabel, bookingStatusTone } from "@/lib/booking-status"
 
@@ -73,8 +73,8 @@ export default function OrdersPage() {
           {orders.map((order) => (
             <Link key={order.id} href={`/orders/${order.id}`}>
               <Card className="flex items-center gap-4 rounded-2xl p-4 transition hover:border-primary/40">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xl">
-                  🌾
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Wheat size={22} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">

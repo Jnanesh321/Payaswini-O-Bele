@@ -79,13 +79,28 @@ export function AssetQRCard({
   const getStatusBadge = (st: string) => {
     switch (st) {
       case "AVAILABLE":
-        return <span className="rounded-full bg-bele-green-muted px-2.5 py-0.5 text-[10px] font-bold text-primary">● Available</span>
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-bele-green-muted px-2.5 py-0.5 text-[10px] font-bold text-primary">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+            <span>Available</span>
+          </span>
+        )
       case "HANDED_OVER":
       case "IN_USE":
-        return <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[10px] font-bold text-accent">● In Custody</span>
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-2.5 py-0.5 text-[10px] font-bold text-accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent shrink-0" />
+            <span>In Custody</span>
+          </span>
+        )
       case "RETURNED":
       case "INSPECTION":
-        return <span className="rounded-full bg-bele-soil-muted px-2.5 py-0.5 text-[10px] font-bold text-secondary">● Inspection</span>
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full bg-bele-soil-muted px-2.5 py-0.5 text-[10px] font-bold text-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-secondary shrink-0" />
+            <span>Inspection</span>
+          </span>
+        )
       default:
         return <span className="rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground">{st}</span>
     }

@@ -21,6 +21,8 @@ import {
   ShieldCheck,
   Clock,
   Layers,
+  Star,
+  AlertTriangle,
 } from "lucide-react"
 
 interface EquipmentItem {
@@ -301,8 +303,9 @@ export default function AdminInventoryPage() {
                         <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
                           Grade {item.conditionGrade}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
-                          ⭐ {item.rating.toFixed(1)} ({item.reviewCount} rentals)
+                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <Star size={11} className="fill-amber-500 text-amber-500 shrink-0" />
+                          <span>{item.rating.toFixed(1)} ({item.reviewCount} rentals)</span>
                         </span>
                       </div>
                     </div>
@@ -348,8 +351,9 @@ export default function AdminInventoryPage() {
                     </div>
 
                     {!isWithinLimits && (
-                      <p className="text-[10px] font-semibold text-destructive mt-1">
-                        ⚠️ Rate is outside standard platform range.
+                      <p className="text-[10px] font-semibold text-destructive mt-1 flex items-center gap-1">
+                        <AlertTriangle size={12} className="shrink-0" />
+                        <span>Rate is outside standard platform range.</span>
                       </p>
                     )}
                   </div>

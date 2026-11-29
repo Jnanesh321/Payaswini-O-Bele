@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation"
 import { Suspense, useState } from "react"
 import { useRouter } from "next/navigation"
+import { MapPin, Phone, Sparkles, AlertTriangle } from "lucide-react"
 import OperatorShell from "../_components/operator-shell"
 import { useOperatorBooking } from "../_components/use-operator-booking"
 
@@ -49,7 +50,10 @@ function OperatorEnRouteInner() {
 
         <div className="overflow-hidden rounded-[22px] border border-border bg-gradient-to-br from-[#c8ddb8] via-[#a4c088] to-[#7aaa60] p-8">
           <div className="flex flex-col items-center gap-2">
-            <span className="rounded-xl bg-white/85 px-4 py-1.5 text-xs font-bold text-primary">🗺 {booking?.farmer.name || "Farm"}&apos;s farm</span>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/85 px-4 py-1.5 text-xs font-bold text-primary">
+              <MapPin size={13} className="shrink-0 text-red-500" />
+              <span>{booking?.farmer.name || "Farm"}&apos;s farm</span>
+            </span>
             <span className="text-[10px] text-white/90">Route shown for illustration</span>
           </div>
         </div>
@@ -67,11 +71,13 @@ function OperatorEnRouteInner() {
                     <p className="mt-0.5 text-xs text-muted-foreground">Farmer</p>
                   </div>
                 </div>
-                <a href={`tel:${booking.farmer.phone}`} aria-label={`Call ${booking.farmer.name}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-lg text-primary-foreground transition hover:brightness-110">⌕</a>
+                <a href={`tel:${booking.farmer.phone}`} aria-label={`Call ${booking.farmer.name}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:brightness-110">
+                  <Phone size={18} />
+                </a>
               </div>
               <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4">
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 text-lg text-secondary">⌖</span>
+                  <MapPin size={18} className="mt-0.5 text-secondary shrink-0" />
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-secondary">Farm location</p>
                     <p className="mt-1 text-sm font-semibold leading-relaxed text-foreground">
@@ -86,7 +92,7 @@ function OperatorEnRouteInner() {
 
             <section className="rounded-[22px] border border-border bg-muted p-5">
               <div className="flex items-start gap-3">
-                <span className="text-lg text-secondary">✦</span>
+                <Sparkles size={16} className="text-secondary shrink-0 mt-0.5" />
                 <div>
                   <p className="font-display text-[15px] font-bold text-foreground">{booking.tool.name}</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -100,7 +106,7 @@ function OperatorEnRouteInner() {
         )}
 
         <div className="flex items-start gap-3 rounded-2xl bg-[#fdf6e3] px-4 py-3 text-xs leading-relaxed text-[#7A5800]">
-          <span className="text-base">⚠️</span>
+          <AlertTriangle size={16} className="shrink-0 text-amber-700 mt-0.5" />
           <span>Ride safely. Do not use your phone while driving. Pull over to check messages.</span>
         </div>
       </div>

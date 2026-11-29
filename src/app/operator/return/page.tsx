@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { Wrench, Tag, Phone, Check } from "lucide-react"
 import OperatorShell from "../_components/operator-shell"
 import { useOperatorBooking } from "../_components/use-operator-booking"
 import { AssetQRCard } from "@/components/tools/asset-qr-card"
@@ -67,13 +68,16 @@ function OperatorReturnInner() {
 
             <div className="rounded-[22px] border border-accent bg-[#fffaf0] p-5">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-2xl text-secondary">✦</span>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-secondary">
+                  <Wrench size={20} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-secondary">Return to owner</p>
                     {booking.toolInstance?.assetCode && (
                       <span className="inline-flex items-center gap-1 rounded-md bg-[#2D5016]/10 px-2 py-0.5 text-[11px] font-bold text-[#2D5016]">
-                        🏷 {booking.toolInstance.assetCode}
+                        <Tag size={11} className="shrink-0" />
+                        <span>{booking.toolInstance.assetCode}</span>
                       </span>
                     )}
                   </div>
@@ -94,7 +98,9 @@ function OperatorReturnInner() {
                     <p className="mt-0.5 text-xs text-muted-foreground">Tool owner</p>
                   </div>
                 </div>
-                <a href={`tel:${booking.toolOwner.phone}`} aria-label={`Call ${booking.toolOwner.name}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-lg text-primary-foreground transition hover:brightness-110">⌕</a>
+                <a href={`tel:${booking.toolOwner.phone}`} aria-label={`Call ${booking.toolOwner.name}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:brightness-110">
+                  <Phone size={18} />
+                </a>
               </div>
             </section>
 
@@ -110,7 +116,9 @@ function OperatorReturnInner() {
                     onClick={() => setChecks((c) => c.map((v, i) => (i === index ? !v : v)))}
                     className={`flex items-center gap-3 rounded-[18px] border p-4 text-left transition ${checks[index] ? "border-primary bg-primary/10" : "border-border bg-card"}`}
                   >
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${checks[index] ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`}>✓</span>
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${checks[index] ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`}>
+                      <Check size={14} className={checks[index] ? "text-primary-foreground" : "text-transparent"} />
+                    </span>
                     <span className={`text-sm font-semibold ${checks[index] ? "text-primary" : "text-foreground"}`}>{label}</span>
                   </button>
                 ))}

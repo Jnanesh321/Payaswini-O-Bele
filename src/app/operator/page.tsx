@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { Sparkles, Wrench, CheckCircle2, Clock } from "lucide-react"
 import OperatorShell from "./_components/operator-shell"
 import { statusToRoute } from "./_components/use-operator-booking"
 import { bookingStatusLabel } from "@/lib/booking-status"
@@ -165,7 +166,9 @@ export default function OperatorHomePage() {
               </div>
             </div>
             <div className="mt-5 flex items-center gap-3 rounded-2xl bg-muted px-4 py-3.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-secondary">✦</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-secondary">
+                <Sparkles size={16} />
+              </span>
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-secondary">Tool · {assigned.totalDays} day{assigned.totalDays === 1 ? "" : "s"}</p>
                 <p className="mt-0.5 text-sm font-bold text-foreground">{assigned.tool.name}</p>
@@ -184,7 +187,9 @@ export default function OperatorHomePage() {
           <section className="rounded-[22px] border border-border bg-card p-5 shadow-[0_6px_16px_rgba(45,80,22,0.06)]">
             <span className="rounded-full bg-accent px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-primary">In progress</span>
             <div className="mt-4 flex items-center gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-xl text-secondary">✦</div>
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-secondary">
+                <Wrench size={20} />
+              </div>
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-[19px] font-bold text-foreground">{inProgress.tool.name}</h2>
                 <p className="mt-0.5 text-xs font-semibold text-secondary">{bookingStatusLabel(inProgress.status)}</p>
@@ -201,7 +206,9 @@ export default function OperatorHomePage() {
           </section>
         ) : (
           <section className="flex flex-col items-center gap-3 rounded-[22px] border border-dashed border-border bg-muted p-10 text-center">
-            <span className="text-3xl">🟢</span>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 size={28} />
+            </div>
             <h2 className="font-display text-lg font-bold text-foreground">No active jobs</h2>
             <p className="max-w-xs text-sm text-muted-foreground">Your new assignments will appear here the moment the admin assigns one to you.</p>
           </section>
@@ -220,7 +227,7 @@ export default function OperatorHomePage() {
             href="/operator/history"
             className="flex flex-col items-start gap-1 rounded-[20px] border border-border bg-card p-4 text-left transition hover:border-accent"
           >
-            <span className="text-xl">🕒</span>
+            <Clock size={20} className="text-muted-foreground mt-0.5" />
             <span className="text-sm font-bold text-foreground">Job History</span>
             <span className="text-[11px] text-muted-foreground">Past assignments</span>
           </Link>
@@ -232,7 +239,9 @@ export default function OperatorHomePage() {
             <section className="flex flex-col gap-2.5">
               {past.map((job) => (
                 <div key={job.id} className="flex items-center gap-3 rounded-[18px] border border-border bg-card p-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted text-lg text-secondary">✦</span>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted text-secondary">
+                    <Wrench size={16} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-bold text-foreground">{job.tool.name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{bookingStatusLabel(job.status)}</p>

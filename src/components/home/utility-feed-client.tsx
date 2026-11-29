@@ -4,7 +4,8 @@ import { useState, useMemo, useCallback, useEffect } from "react"
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
-import { Search, MapPin, ChevronDown, ShoppingBag, User, X, SlidersHorizontal, Sparkles, Mic, ArrowRight } from "lucide-react"
+import { Search, MapPin, ChevronDown, ShoppingBag, User, X, SlidersHorizontal, Sparkles, Mic, ArrowRight, Zap, ShieldCheck, Tractor } from "lucide-react"
+import { FarmerHatIcon } from "@/components/icons/farm-icons"
 import { AppLogo } from "@/components/ui/app-logo"
 import { useCartStore } from "@/store/cart"
 import { getLocaleName } from "@/lib/utils"
@@ -170,8 +171,8 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
               onClick={() => setIsLocationSheetOpen(true)}
               className="flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-2.5 py-1 text-left shadow-2xs hover:border-primary/50 transition active:scale-98"
             >
-              <div className="relative flex items-center justify-center">
-                <span className="text-sm leading-none">📍</span>
+              <div className="relative flex items-center justify-center text-primary">
+                <MapPin size={15} className="text-primary" />
                 {gpsCoords && (
                   <span className="absolute -top-1 -right-1 flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -278,9 +279,9 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5">
             {[
               { id: "ALL", labelEn: "All", labelKn: "ಎಲ್ಲವೂ", icon: null },
-              { id: "FAST", labelEn: "⚡ Fast Dispatch", labelKn: "⚡ ತ್ವರಿತ ಸೇವೆ", icon: null },
-              { id: "ASSURED", labelEn: "🛡️ Assured", labelKn: "🛡️ ಖಚಿತ", icon: null },
-              { id: "OPERATOR", labelEn: "👨‍🌾 Operator", labelKn: "👨‍🌾 ಆಪರೇಟರ್", icon: null },
+              { id: "FAST", labelEn: "Fast Dispatch", labelKn: "ತ್ವರಿತ ಸೇವೆ", icon: Zap },
+              { id: "ASSURED", labelEn: "Assured", labelKn: "ಖಚಿತ", icon: ShieldCheck },
+              { id: "OPERATOR", labelEn: "Operator", labelKn: "ಆಪರೇಟರ್", icon: FarmerHatIcon },
             ].map((chip) => {
               const isSelected = quickTag === chip.id
               return (
@@ -288,13 +289,14 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
                   key={chip.id}
                   type="button"
                   onClick={() => setQuickTag(chip.id as "ALL" | "FAST" | "ASSURED" | "OPERATOR")}
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
+                  className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
                     isSelected
                       ? "bg-primary text-primary-foreground shadow-2xs"
                       : "border border-border/80 bg-card text-muted-foreground hover:text-foreground hover:border-primary/40"
                   }`}
                 >
-                  {locale === "kn" ? chip.labelKn : chip.labelEn}
+                  {chip.icon && <chip.icon className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                  <span>{locale === "kn" ? chip.labelKn : chip.labelEn}</span>
                 </button>
               )
             })}
@@ -338,8 +340,8 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
             {/* Utility Tool Cards 1-Column Vertical List */}
             {isOutOfCoverage ? (
               <div className="rounded-3xl border border-amber-200 dark:border-amber-900/60 bg-gradient-to-b from-amber-50/90 via-card to-amber-50/30 dark:from-amber-950/20 dark:to-card p-6 text-center shadow-xs my-3 space-y-3">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-2xl shadow-2xs">
-                  🚜
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 shadow-2xs">
+                  <Tractor size={28} />
                 </div>
                 <div>
                   <h3 className="font-heading text-base font-bold text-foreground">
@@ -413,8 +415,8 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
                     className="group relative flex w-full items-center justify-between overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 via-card to-amber-500/10 p-4 shadow-2xs hover:border-primary/50 hover:shadow-sm transition-all duration-200 active:scale-[0.99]"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary text-xl shadow-2xs group-hover:scale-105 transition-transform">
-                        🚜
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-2xs group-hover:scale-105 transition-transform">
+                        <Tractor size={22} />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
@@ -442,7 +444,9 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
-                <span className="text-3xl mb-2">🚜</span>
+                <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                  <Tractor size={26} />
+                </div>
                 <p className="font-display text-xs font-bold text-foreground">
                   {locale === "kn" ? "ಯಾವುದೇ ಉಪಕರಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ" : "No equipment matching filter"}
                 </p>

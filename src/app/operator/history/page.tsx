@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Search, Wrench } from "lucide-react"
 import OperatorShell from "../_components/operator-shell"
 
 interface HistoryJob {
@@ -92,12 +93,15 @@ export default function OperatorHistoryPage() {
       <div className="flex flex-col gap-4">
         {error && <p className="rounded-2xl bg-muted px-4 py-3 text-center text-sm font-semibold text-secondary">{error}</p>}
 
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="🔍  Search farm, tool, or job ref…"
-          className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm font-medium text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
-        />
+        <div className="relative">
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search farm, tool, or job ref…"
+            className="w-full rounded-2xl border border-border bg-card pl-10 pr-4 py-3 text-sm font-medium text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary"
+          />
+        </div>
 
         <div className="flex gap-2 overflow-x-auto pb-1">
           {FILTERS.map((f) => (
@@ -131,7 +135,9 @@ export default function OperatorHistoryPage() {
               const cfg = statusCfg[kind]
               return (
                 <div key={job.id} className="flex items-start gap-3 rounded-[18px] border border-border bg-card p-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted text-lg text-secondary">✦</span>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted text-secondary">
+                    <Wrench size={16} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="truncate text-[15px] font-bold text-foreground">{job.tool.name}</p>

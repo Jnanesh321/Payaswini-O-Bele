@@ -18,6 +18,8 @@ import {
   Loader2,
   Check,
   Navigation,
+  ExternalLink,
+  Handshake,
 } from "lucide-react"
 import { formatPrice } from "@/lib/utils"
 import type { ToolCard as ToolCardType } from "@/types"
@@ -665,7 +667,11 @@ export function BookingBottomSheet({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#2D5016] hover:underline"
                     >
-                      <span>📍 View Pinned Location in Google Maps ↗</span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin size={11} className="shrink-0 text-red-500" />
+                        <span>View Pinned Location in Google Maps</span>
+                        <ExternalLink size={10} className="shrink-0" />
+                      </span>
                     </a>
                   )}
                 </div>
@@ -902,9 +908,15 @@ export function BookingBottomSheet({
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#6B7280]">
                 {paymentMode === "PAY_ON_HANDOVER" ? (
-                  <span>🤝 Trusted Neighbor: No online fee charged now. Handover directly with owner.</span>
+                  <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                    <Handshake size={13} className="shrink-0" />
+                    <span>Trusted Neighbor: No online fee charged now. Handover directly with owner.</span>
+                  </span>
                 ) : (
-                  <span>🔒 Deposit held safely in escrow until return</span>
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                    <Lock size={13} className="shrink-0" />
+                    <span>Deposit held safely in escrow until return</span>
+                  </span>
                 )}
               </div>
             </div>

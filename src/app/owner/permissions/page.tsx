@@ -15,6 +15,7 @@ import {
   MapPin,
   AlertCircle,
   CheckCircle2,
+  Check,
   X,
   ArrowLeft,
   Info,
@@ -314,8 +315,8 @@ export default function OwnerPermissionsPage() {
                         {item.farmer.name}
                       </span>
                       {item.farmer.phoneVerified && (
-                        <span className="rounded bg-accent/15 px-1 py-0.2 text-[9px] font-bold text-accent">
-                          ✓
+                        <span className="rounded bg-accent/15 px-1 py-0.5 text-[9px] font-bold text-accent inline-flex items-center">
+                          <Check size={9} />
                         </span>
                       )}
                     </div>
@@ -456,8 +457,9 @@ export default function OwnerPermissionsPage() {
                       Farmer Found
                     </span>
                     {foundFarmer.phoneVerified && (
-                      <span className="flex items-center gap-1 rounded bg-accent/20 px-1.5 py-0.5 text-[9px] font-bold text-accent">
-                        ✓ Phone Verified
+                      <span className="inline-flex items-center gap-1 rounded bg-accent/20 px-1.5 py-0.5 text-[9px] font-bold text-accent">
+                        <Check size={9} className="shrink-0" />
+                        <span>Phone Verified</span>
                       </span>
                     )}
                   </div>

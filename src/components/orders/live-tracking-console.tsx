@@ -12,6 +12,8 @@ import {
   AlertCircle,
   Wrench,
   KeyRound,
+  Check,
+  Star,
 } from "lucide-react"
 import { bookingStatusLabel } from "@/lib/booking-status"
 
@@ -225,7 +227,7 @@ export function LiveTrackingConsole({
                           : "border-muted-foreground/30 bg-card text-muted-foreground"
                       }`}
                     >
-                      {isPassed && !isCurrent ? "✓" : idx + 1}
+                      {isPassed && !isCurrent ? <Check size={14} /> : idx + 1}
                     </div>
                   </div>
                 )
@@ -325,7 +327,7 @@ export function LiveTrackingConsole({
               <div className="relative h-12 w-12 shrink-0 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-bold text-primary text-base">
                 {operator.name ? operator.name.slice(0, 2).toUpperCase() : "OP"}
                 <span className="absolute bottom-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[9px] text-white">
-                  ✓
+                  <Check size={10} />
                 </span>
               </div>
 
@@ -333,7 +335,7 @@ export function LiveTrackingConsole({
                 <div className="flex items-center gap-1.5">
                   <h4 className="font-display text-sm font-bold text-foreground">{operator.name}</h4>
                   <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-1.5 py-0.2 text-[10px] font-bold text-amber-700 dark:text-amber-400">
-                    4.9 ★
+                    4.9 <Star size={10} className="fill-amber-500 text-amber-500 shrink-0" />
                   </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground">Certified Agricultural Operator • 140+ jobs</p>

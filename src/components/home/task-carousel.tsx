@@ -1,7 +1,14 @@
 "use client"
 
+import React from "react"
 import { useTranslations } from "next-intl"
-import { Sparkles } from "lucide-react"
+import { Sparkles, Layers } from "lucide-react"
+import {
+  HarvestingPoleIcon,
+  PowerTillerIcon,
+  BrushCutterIcon,
+  SprayerIcon,
+} from "@/components/icons/farm-icons"
 
 export interface TaskFilter {
   id: string
@@ -9,7 +16,7 @@ export interface TaskFilter {
   labelKn: string
   descEn: string
   descKn: string
-  icon: string
+  icon: React.ComponentType<{ className?: string; size?: number | string }>
   categories: string[] // ToolCategory enum strings
 }
 
@@ -20,7 +27,7 @@ export const SEASONAL_TASKS: TaskFilter[] = [
     labelKn: "ಎಲ್ಲಾ ಉಪಕರಣಗಳು",
     descEn: "Full catalog",
     descKn: "ಸಂಪೂರ್ಣ ಪಟ್ಟಿ",
-    icon: "🌟",
+    icon: Layers,
     categories: [],
   },
   {
@@ -29,7 +36,7 @@ export const SEASONAL_TASKS: TaskFilter[] = [
     labelKn: "ಅಡಿಕೆ & ತೆಂಗು ಕೊಯ್ಲು",
     descEn: "Poles & climbers",
     descKn: "ಕಾರ್ಬನ್ ಕೋಲುಗಳು",
-    icon: "🌾",
+    icon: HarvestingPoleIcon,
     categories: ["CLIMBING_POLES", "HARVESTING_TOOLS"],
   },
   {
@@ -38,7 +45,7 @@ export const SEASONAL_TASKS: TaskFilter[] = [
     labelKn: "ಉಳುಮೆ & ಸಾಗುವಳಿ",
     descEn: "Tillers & rotavators",
     descKn: "ಪವರ್ ಟಿಲ್ಲರ್ಗಳು",
-    icon: "🚜",
+    icon: PowerTillerIcon,
     categories: ["TILLERS"],
   },
   {
@@ -47,7 +54,7 @@ export const SEASONAL_TASKS: TaskFilter[] = [
     labelKn: "ಕಳೆ ಕೀಳುವಿಕೆ & ತೆರವು",
     descEn: "Cutters & weeders",
     descKn: "ಬ್ರಶ್ ಕಟ್ಟರ್ಗಳು",
-    icon: "🌿",
+    icon: BrushCutterIcon,
     categories: ["PRUNERS_CUTTERS"],
   },
   {
@@ -56,7 +63,7 @@ export const SEASONAL_TASKS: TaskFilter[] = [
     labelKn: "ಔಷಧ ಸಿಂಪಡಣೆ & ರಕ್ಷಣೆ",
     descEn: "HTP & pumps",
     descKn: "HTP & ಪಂಪ್ಗಳು",
-    icon: "💧",
+    icon: SprayerIcon,
     categories: ["SPRAYERS", "WATER_PUMPS"],
   },
 ]
@@ -98,9 +105,15 @@ export function TaskCarousel({
                   : "bg-card border border-border/70 text-foreground hover:border-primary/40 hover:bg-muted/50 shadow-xs"
               }`}
             >
-              <span className="text-lg leading-none" role="img" aria-label={label}>
-                {task.icon}
-              </span>
+              <div
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                  isSelected
+                    ? "bg-white/20 text-white"
+                    : "bg-primary/10 text-primary group-hover:bg-primary/15"
+                }`}
+              >
+                <task.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </div>
 
               <div className="flex flex-col">
                 <span

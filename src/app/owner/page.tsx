@@ -192,7 +192,7 @@ export default function OwnerEquipmentPage() {
                     <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                       {tool.activeBookings > 0 ? (
                         <>
-                          <span className="font-semibold text-success">●</span>
+                          <span className="h-1.5 w-1.5 rounded-full bg-success inline-block shrink-0" />
                           <span className="font-semibold text-success">{tool.activeBookings} active</span>
                         </>
                       ) : (
@@ -218,7 +218,10 @@ export default function OwnerEquipmentPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex gap-1.5">
                     {tool.activeBookings > 0 && (
-                      <span className="rounded-full bg-bele-green-muted px-2 py-1 text-[10px] font-bold text-primary">● Active</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-bele-green-muted px-2 py-1 text-[10px] font-bold text-primary">
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                        <span>Active</span>
+                      </span>
                     )}
                     {!tool.isAvailable && (
                       <span className="rounded-full bg-bele-soil-muted px-2 py-1 text-[10px] font-bold text-secondary">Paused</span>

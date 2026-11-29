@@ -21,6 +21,7 @@ import {
   AlertCircle,
   User,
   LogOut,
+  Tag,
 } from "lucide-react"
 
 interface RentalItem {
@@ -246,8 +247,9 @@ export default function DashboardPage() {
                   {rental.toolInstance?.assetCode && (
                     <div className="mt-2 flex items-center justify-between rounded-lg bg-muted px-2.5 py-1 text-[10px]">
                       <span className="text-muted-foreground">Asset Tag:</span>
-                      <span className="font-mono font-bold text-foreground">
-                        🏷 {rental.toolInstance.assetCode}
+                      <span className="font-mono font-bold text-foreground inline-flex items-center gap-1">
+                        <Tag size={10} className="shrink-0" />
+                        <span>{rental.toolInstance.assetCode}</span>
                       </span>
                     </div>
                   )}

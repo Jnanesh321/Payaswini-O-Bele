@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation"
 import { Suspense, useState } from "react"
 import { useRouter } from "next/navigation"
+import { CheckCircle2, Check, Clock } from "lucide-react"
 import OperatorShell from "../_components/operator-shell"
 import { useOperatorBooking } from "../_components/use-operator-booking"
 
@@ -41,7 +42,9 @@ function OperatorArrivedInner() {
         {error && <p className="rounded-2xl bg-muted px-4 py-3 text-center text-sm font-semibold text-secondary">{error}</p>}
 
         <div className="flex flex-col items-center gap-2 py-2 text-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border-[3px] border-primary bg-primary/10 text-4xl">✅</div>
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border-[3px] border-primary bg-primary/10 text-primary">
+            <CheckCircle2 size={44} />
+          </div>
           <h2 className="font-display text-xl font-bold text-primary">You{"'"}ve arrived!</h2>
           {booking && <p className="text-xs text-muted-foreground">{booking.farmer.name} · {booking.tool.name}</p>}
         </div>
@@ -59,7 +62,9 @@ function OperatorArrivedInner() {
               onClick={() => setChecks((c) => c.map((v, i) => (i === index ? !v : v)))}
               className={`flex items-center gap-3 rounded-[18px] border p-4 text-left transition ${checks[index] ? "border-primary bg-primary/10" : "border-border bg-card"}`}
             >
-              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${checks[index] ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`}>✓</span>
+              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${checks[index] ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`}>
+                <Check size={14} className={checks[index] ? "text-primary-foreground" : "text-transparent"} />
+              </span>
               <span className={`text-sm font-semibold ${checks[index] ? "text-primary" : "text-foreground"}`}>{label}</span>
             </button>
           ))}
@@ -74,7 +79,8 @@ function OperatorArrivedInner() {
             onClick={startWork}
             className="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground shadow-[0_6px_16px_rgba(45,80,22,0.24)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground disabled:shadow-none"
           >
-            {allChecked ? "Start work — clock is running" : `${checks.filter(Boolean).length} of ${PRE_CHECKS.length} checked`} <span aria-hidden="true">⏱</span>
+            <span>{allChecked ? "Start work — clock is running" : `${checks.filter(Boolean).length} of ${PRE_CHECKS.length} checked`}</span>
+            <Clock size={16} aria-hidden="true" className="shrink-0" />
           </button>
         </div>
       )}

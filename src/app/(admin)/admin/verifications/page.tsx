@@ -277,7 +277,9 @@ export default function AdminVerificationsPage() {
                           {item.user.name ?? "Farmer User"}
                         </span>
                         {item.user.phoneVerified && (
-                          <span className="rounded bg-accent/15 px-1 py-0.2 text-[9px] font-bold text-accent">✓</span>
+                          <span className="rounded bg-accent/15 px-1 py-0.5 text-[9px] font-bold text-accent inline-flex items-center">
+                            <Check size={9} />
+                          </span>
                         )}
                       </div>
                       <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">

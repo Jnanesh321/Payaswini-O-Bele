@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { ClipboardList, Clock, IndianRupee, User } from "lucide-react"
 
 export default function OperatorBottomNav() {
   const pathname = usePathname()
@@ -12,10 +13,10 @@ export default function OperatorBottomNav() {
   const isProfile = pathname.startsWith("/operator/profile")
 
   const tabs = [
-    { href: "/operator", label: "Jobs", icon: "📋", active: isHome },
-    { href: "/operator/history", label: "History", icon: "🕒", active: isJobHistory },
-    { href: "/operator/earnings", label: "Earnings", icon: "₹", active: isEarnings },
-    { href: "/operator/profile", label: "Profile", icon: "👤", active: isProfile },
+    { href: "/operator", label: "Jobs", icon: ClipboardList, active: isHome },
+    { href: "/operator/history", label: "History", icon: Clock, active: isJobHistory },
+    { href: "/operator/earnings", label: "Earnings", icon: IndianRupee, active: isEarnings },
+    { href: "/operator/profile", label: "Profile", icon: User, active: isProfile },
   ]
 
   return (
@@ -26,11 +27,11 @@ export default function OperatorBottomNav() {
           href={t.href}
           className="flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1.5 transition hover:bg-muted"
         >
-          <span
-            className={`font-body text-base leading-none ${t.active ? "text-primary" : "text-muted-foreground/70"}`}
-          >
-            {t.icon}
-          </span>
+          <t.icon
+            size={18}
+            className={`shrink-0 ${t.active ? "text-primary" : "text-muted-foreground/70"}`}
+            aria-hidden="true"
+          />
           <span
             className={`text-[10px] font-bold leading-none ${
               t.active ? "text-primary" : "text-muted-foreground/70"

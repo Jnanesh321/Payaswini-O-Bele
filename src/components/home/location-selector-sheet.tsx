@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { MapPin, Check, X, Search, Navigation, Loader2, Sparkles } from "lucide-react"
+import { MapPin, Check, X, Search, Navigation, Loader2, Sparkles, AlertTriangle } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useUserLocation } from "@/hooks/use-user-location"
 import {
@@ -148,8 +148,9 @@ export function LocationSelectorSheet({
               </button>
 
               {errorMessage && (
-                <p className="mt-2 text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-xl border border-amber-200 dark:border-amber-900/50">
-                  ⚠️ {errorMessage}
+                <p className="mt-2 text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-xl border border-amber-200 dark:border-amber-900/50 flex items-center gap-1.5">
+                  <AlertTriangle size={13} className="shrink-0" />
+                  <span>{errorMessage}</span>
                 </p>
               )}
             </div>
@@ -267,8 +268,9 @@ export function LocationSelectorSheet({
                           {liveDistance !== null ? (
                             <>
                               <span>•</span>
-                              <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                                📍 {liveDistance} km away
+                              <span className="font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-0.5">
+                                <MapPin size={10} className="shrink-0" />
+                                <span>{liveDistance} km away</span>
                               </span>
                             </>
                           ) : taluk.distanceApprox ? (

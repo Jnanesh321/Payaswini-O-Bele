@@ -2,7 +2,7 @@ import { useState, memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "next-intl";
-import { MapPin, Award, Star, Plus, Minus, UserCheck, ChevronDown, ChevronUp, Sparkles, ShieldCheck } from "lucide-react";
+import { MapPin, Award, Star, Plus, Minus, UserCheck, ChevronDown, ChevronUp, Sparkles, ShieldCheck, Zap, Check } from "lucide-react";
 import type { ToolCard as ToolCardType, OwnerOffer } from "@/types";
 import { BookingBottomSheet } from "./booking-bottom-sheet";
 import { resolveToolImage } from "@/lib/tool-images";
@@ -167,11 +167,11 @@ export const ToolCard = memo(function ToolCard({
         {hasRealDistance ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 border border-emerald-500/20">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>⚡ ~{finalDistance} km from your farm ({finalTaluk})</span>
+            <span className="inline-flex items-center gap-0.5"><Zap size={11} className="shrink-0" /> ~{finalDistance} km from your farm ({finalTaluk})</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-0.5 border border-amber-500/20">
-            <span>📍 Operating Hub: {finalTaluk}</span>
+            <span className="inline-flex items-center gap-0.5"><MapPin size={11} className="shrink-0" /> Operating Hub: {finalTaluk}</span>
           </span>
         )}
 
@@ -221,7 +221,7 @@ export const ToolCard = memo(function ToolCard({
           <div className="flex items-center gap-1.5 mt-1 text-xs text-muted-foreground">
             <span>Owner: <span className="font-medium text-foreground">{finalOwnerName}</span></span>
             {finalOwnerVerified && (
-              <span className="text-[10px] text-primary font-bold">✓</span>
+              <Check size={11} className="text-primary shrink-0" />
             )}
           </div>
 
@@ -292,7 +292,9 @@ export const ToolCard = memo(function ToolCard({
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-xs text-foreground">{offer.ownerName}</span>
-                          <span className="rounded bg-accent/20 px-1 text-[9px] font-bold text-accent">✓ Verified</span>
+                          <span className="rounded bg-accent/20 px-1.5 py-0.5 text-[9px] font-bold text-accent inline-flex items-center gap-0.5">
+                            <Check size={9} className="shrink-0" /> Verified
+                          </span>
                         </div>
                         <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
                           <MapPin size={10} className="text-red-500" />
@@ -352,7 +354,7 @@ export const ToolCard = memo(function ToolCard({
             </span>
           </div>
           <p className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-            <span>✓</span>
+            <Check size={11} className="shrink-0" />
             <span>Zero Cash Lock • UPI Pre-Auth</span>
           </p>
         </div>
@@ -363,7 +365,7 @@ export const ToolCard = memo(function ToolCard({
           className="relative flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs active:scale-95 transition-all cursor-pointer"
         >
           <span>Book Now</span>
-          <span className="text-xs">⚡</span>
+          <Zap size={13} className="shrink-0" />
         </button>
       </div>
 

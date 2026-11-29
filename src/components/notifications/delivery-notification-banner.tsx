@@ -2,7 +2,7 @@
 
 import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef } from "react"
 import { cn } from "@/lib/utils"
-import { Package, X, CheckCircle2, ChevronRight } from "lucide-react"
+import { Package, X, CheckCircle2, ChevronRight, Zap } from "lucide-react"
 
 const EXIT_MS = 260
 
@@ -66,11 +66,12 @@ export const DeliveryNotificationBanner = forwardRef<
           type="button"
           onClick={handleShow}
           className={cn(
-            "cursor-pointer rounded-xl bg-card/90 border border-border px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted transition-all active:scale-95",
+            "cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-card/90 border border-border px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-2xs hover:bg-muted transition-all active:scale-95",
             className
           )}
         >
-          ⚡ {showTriggerLabel}
+          <Zap size={13} className="text-amber-500 shrink-0" />
+          <span>{showTriggerLabel}</span>
         </button>
       )
     }

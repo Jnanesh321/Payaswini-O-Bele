@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { Check, Phone } from "lucide-react"
 import OperatorShell from "../_components/operator-shell"
 import { useOperatorBooking } from "../_components/use-operator-booking"
 
@@ -84,7 +85,9 @@ function OperatorWorkInner() {
               onClick={() => setTasks((t) => t.map((v, i) => (i === index ? !v : v)))}
               className={`flex items-center gap-3 rounded-[18px] border p-4 text-left transition ${tasks[index] ? "border-primary bg-primary/10" : "border-border bg-card"}`}
             >
-              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${tasks[index] ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`}>✓</span>
+              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-black ${tasks[index] ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent"}`}>
+                <Check size={14} className={tasks[index] ? "text-primary-foreground" : "text-transparent"} />
+              </span>
               <span className={`text-sm font-semibold ${tasks[index] ? "text-primary" : "text-foreground"}`}>{label}</span>
             </button>
           ))}
@@ -97,7 +100,9 @@ function OperatorWorkInner() {
                 <p className="text-sm font-bold text-foreground">Need help?</p>
                 <p className="text-xs text-muted-foreground">Contact {booking.farmer.name}</p>
               </div>
-              <a href={`tel:${booking.farmer.phone}`} aria-label={`Call ${booking.farmer.name}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-lg text-primary-foreground">⌕</a>
+              <a href={`tel:${booking.farmer.phone}`} aria-label={`Call ${booking.farmer.name}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:brightness-110">
+                <Phone size={18} />
+              </a>
             </div>
           </section>
         )}
