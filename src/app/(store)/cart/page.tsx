@@ -36,13 +36,13 @@ export default function CartPage() {
           </div>
           <h2 className="font-display text-base font-bold text-foreground">No Tools in Cart</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Browse our verified inventory in Dakshina Karnataka
+            See farm tools available near your village
           </p>
           <Link
-            href="/tools"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+            href="/"
+            className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition hover:bg-[#2E7D32]"
           >
-            <Plus size={14} /> Browse Machinery Catalog
+            <Plus size={14} /> Tools Near You
           </Link>
         </div>
       </FarmerShell>

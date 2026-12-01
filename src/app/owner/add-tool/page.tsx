@@ -2,37 +2,78 @@
 
 import { useState, useRef } from "react"
 import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
-import { ArrowLeft, HelpCircle, Camera, ImageIcon, Check, Loader2, Plus, Minus, X, Lightbulb } from "lucide-react"
-import { Button } from "@/components/ui"
+import { useLocale } from "next-intl"
+import { ArrowLeft, Camera, Check, Loader2, MapPin, X } from "lucide-react"
 import { ToolCategory } from "@prisma/client"
 import { useSession } from "@/components/providers/session-provider"
 import { PhoneCompletionModal } from "@/components/auth"
+import {
+  HarvestingPoleIcon,
+  SprayerIcon,
+  BrushCutterIcon,
+  PowerTillerIcon,
+  WaterPumpIcon,
+  AllToolsIcon,
+} from "@/components/icons/farm-icons"
 
-const categoryOptions = [
-  { value: ToolCategory.TILLERS, label: "Tillage & Land Prep (Tiller)" },
-  { value: ToolCategory.HARVESTING_TOOLS, label: "Harvesting & Crop Separation" },
-  { value: ToolCategory.SPRAYERS, label: "Spraying & Protection" },
-  { value: ToolCategory.CLIMBING_POLES, label: "Climbing Poles" },
-  { value: ToolCategory.NETS_COVERS, label: "Nets & Covers" },
-  { value: ToolCategory.TRANSPLANTERS, label: "Transplanters" },
-  { value: ToolCategory.PRUNERS_CUTTERS, label: "Pruners & Cutters" },
-  { value: ToolCategory.WATER_PUMPS, label: "Water Pumps" },
-  { value: ToolCategory.OTHER, label: "Other Tools" },
+const CATEGORY_TILES = [
+  {
+    value: ToolCategory.CLIMBING_POLES,
+    labelEn: "Harvesting Pole",
+    labelKn: "ಅಡಿಕೆ ಕೋಲು",
+    icon: HarvestingPoleIcon,
+  },
+  {
+    value: ToolCategory.SPRAYERS,
+    labelEn: "Sprayer",
+    labelKn: "ಸ್ಪ್ರೇಯರ್",
+    icon: SprayerIcon,
+  },
+  {
+    value: ToolCategory.PRUNERS_CUTTERS,
+    labelEn: "Brush Cutter",
+    labelKn: "ಬ್ರಶ್ ಕಟ್ಟರ್",
+    icon: BrushCutterIcon,
+  },
+  {
+    value: ToolCategory.TILLERS,
+    labelEn: "Power Tiller",
+    labelKn: "ಪವರ್ ಟಿಲ್ಲರ್",
+    icon: PowerTillerIcon,
+  },
+  {
+    value: ToolCategory.WATER_PUMPS,
+    labelEn: "Water Pump",
+    labelKn: "ನೀರಿನ ಪಂಪ್",
+    icon: WaterPumpIcon,
+  },
+  {
+    value: ToolCategory.OTHER,
+    labelEn: "Other Tool",
+    labelKn: "ಇತರೆ ಉಪಕರಣ",
+    icon: AllToolsIcon,
+  },
+]
+
+const VILLAGE_CHIPS = [
+  "Kalathur, Kasaragod",
+  "Kasaragod",
+  "Badiadka",
+  "Puttur",
+  "Sullia",
 ]
 
 export default function AddToolPage() {
   const router = useRouter()
+  const locale = useLocale()
   const { data: session } = useSession()
+
   const [name, setName] = useState("")
   const [category, setCategory] = useState<string>(ToolCategory.CLIMBING_POLES)
   const [pricePerDay, setPricePerDay] = useState("")
   const [deposit, setDeposit] = useState("")
-  const [conditionGrade, setConditionGrade] = useState("EXCELLENT")
-  const [requiresOperator, setRequiresOperator] = useState(false)
-  const [operatorFee, setOperatorFee] = useState("")
+  const [village, setVillage] = useState("Kalathur, Kasaragod")
   const [description, setDescription] = useState("")
-  const [quantity, setQuantity] = useState(1)
   const [imageUrl, setImageUrl] = useState("")
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
@@ -42,21 +83,16 @@ export default function AddToolPage() {
   const [error, setError] = useState("")
   const [showPhoneModal, setShowPhoneModal] = useState(false)
 
-  const handleIncrement = () => setQuantity((q) => q + 1)
-  const handleDecrement = () => setQuantity((q) => (q > 1 ? q - 1 : 1))
-
   const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
-    // Show immediate local preview
     const localUrl = URL.createObjectURL(file)
     setPhotoPreview(localUrl)
     setUploadingPhoto(true)
     setError("")
 
     try {
-      // Compress image client-side via canvas for fast mobile uploading
       const compressedDataUrl = await new Promise<string>((resolve) => {
         const img = new Image()
         img.onload = () => {
@@ -82,7 +118,6 @@ export default function AddToolPage() {
         img.src = localUrl
       })
 
-      // Attempt upload to /api/upload
       const formData = new FormData()
       formData.append("file", file)
       const res = await fetch("/api/upload", {
@@ -95,12 +130,10 @@ export default function AddToolPage() {
         setImageUrl(data.url)
         setPhotoPreview(data.url)
       } else {
-        // Fallback to compressed base64 data URL if upload failed
         setImageUrl(compressedDataUrl)
         setPhotoPreview(compressedDataUrl)
       }
     } catch {
-      // Fallback
       setImageUrl(localUrl)
     } finally {
       setUploadingPhoto(false)
@@ -119,6 +152,10 @@ export default function AddToolPage() {
     setLoading(true)
     setError("")
 
+    const finalDescription = description.trim()
+      ? `${description.trim()} (Location: ${village})`
+      : `${name.trim()} available for rent in ${village}`
+
     try {
       const res = await fetch("/api/owner/equipment", {
         method: "POST",
@@ -128,11 +165,11 @@ export default function AddToolPage() {
           category,
           pricePerDay: pricePerDay.trim(),
           deposit: deposit.trim() || "0",
-          conditionGrade,
-          requiresCertifiedOperator: requiresOperator,
-          operatorFeePerDay: requiresOperator ? (operatorFee.trim() || "0") : "0",
-          description: description.trim(),
-          quantity,
+          conditionGrade: "GOOD",
+          requiresCertifiedOperator: false,
+          operatorFeePerDay: "0",
+          description: finalDescription,
+          quantity: 1,
           imageUrl: imageUrl.trim() || undefined,
         }),
       })
@@ -143,15 +180,14 @@ export default function AddToolPage() {
           setShowPhoneModal(true)
           return
         }
-        setError(data.error || "Failed to list tool")
+        setError(data.error || "Could not list your tool. Please try again.")
         return
       }
 
-      // Success, redirect back to owner dashboard
       router.push("/owner")
       router.refresh()
     } catch {
-      setError("Network error. Please try again.")
+      setError("Network error. Please check your connection and try again.")
     } finally {
       setLoading(false)
     }
@@ -159,11 +195,15 @@ export default function AddToolPage() {
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
-    if (!name.trim()) return setError("Tool Name is required")
-    if (!pricePerDay.trim()) return setError("Daily Rental Rate is required")
-    if (!description.trim()) return setError("Description is required")
+    if (!name.trim()) {
+      setError(locale === "kn" ? "ಉಪಕರಣದ ಹೆಸರನ್ನು ಬರೆಯಿರಿ" : "Please enter your tool name")
+      return
+    }
+    if (!pricePerDay.trim()) {
+      setError(locale === "kn" ? "ದಿನದ ಬಾಡಿಗೆಯನ್ನು ಬರೆಯಿರಿ" : "Please enter the daily rent")
+      return
+    }
 
-    // Check if user has a verified phone number for equipment listings
     const userPhone = session?.user?.phone
     const hasValidPhone = Boolean(
       userPhone &&
@@ -181,47 +221,39 @@ export default function AddToolPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F0] flex flex-col items-center justify-between pb-28 font-sans text-[#1C1208]">
-      {/* Nav Bar */}
-      <div className="w-full max-w-[390px] h-14 flex items-center justify-between px-4 bg-transparent mt-2">
-        <button
-          onClick={() => router.push("/owner")}
-          className="w-10 h-10 rounded-full bg-white border border-[#D5D9C9] flex items-center justify-center text-[#1C1208] hover:bg-[#F2ECE1] transition-all"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-
-        <div className="text-center">
-          <h1 className="text-[17px] font-bold text-[#2D5016] font-heading leading-tight">
-            Add New Tool
-          </h1>
-          <p className="text-[9px] font-bold text-[#D4A017] uppercase tracking-wider mt-0.5">
-            O~Bele Listings
-          </p>
+    <div className="min-h-screen bg-background text-foreground pb-32">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-md pt-safe">
+        <div className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground hover:bg-muted active:scale-95 transition"
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div>
+            <h1 className="text-lg font-extrabold leading-tight text-foreground">
+              {locale === "kn" ? "ಉಪಕರಣ ಬಾಡಿಗೆಗೆ ನೀಡಿ" : "Rent Out My Tool"}
+            </h1>
+            <p className="text-xs font-medium text-muted-foreground">
+              {locale === "kn"
+                ? "Rent Out My Tool • ಸುಲಭವಾಗಿ ಪಟ್ಟಿ ಮಾಡಿ"
+                : "ಉಪಕರಣ ಬಾಡಿಗೆಗೆ ನೀಡಿ • Takes 1 minute"}
+            </p>
+          </div>
         </div>
+      </header>
 
-        <button
-          onClick={() => alert("Provide details of your equipment. It will be immediately made available for farmers to rent.")}
-          className="w-10 h-10 rounded-full bg-white border border-[#D5D9C9] flex items-center justify-center text-[#1C1208] hover:bg-[#F2ECE1] transition-all"
-        >
-          <HelpCircle className="h-5 w-5" />
-        </button>
-      </div>
+      <main className="mx-auto max-w-lg px-4 py-5">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* 1. Take / Upload Tool Photo */}
+          <section className="space-y-2.5">
+            <label className="block text-sm font-extrabold text-foreground">
+              {locale === "kn" ? "1. ಉಪಕರಣದ ಫೋಟೋ ತೆಗೆಯಿರಿ" : "1. Take or Upload Tool Photo"}
+            </label>
 
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-[390px] px-4 flex-1 flex flex-col"
-      >
-        <form onSubmit={handleSubmit} className="space-y-5 my-5 flex-1">
-          {/* Photo upload block */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between text-[12px] font-bold text-[#5C4A37]">
-              <span>Tool Photos *</span>
-              <span className="text-[10px] text-[#8B4513]">Camera or Gallery</span>
-            </div>
-
-            {/* Hidden native camera/file input */}
             <input
               ref={fileInputRef}
               type="file"
@@ -230,315 +262,226 @@ export default function AddToolPage() {
               className="hidden"
               onChange={handlePhotoSelect}
             />
-            
-            <div className="flex gap-2.5 items-center">
-              {/* Native Camera Add Photo Button */}
+
+            {photoPreview ? (
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-primary bg-muted">
+                <img
+                  src={photoPreview}
+                  alt="Tool Preview"
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black transition"
+                  aria-label="Remove photo"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingPhoto}
-                className="w-[100px] h-[100px] rounded-2xl bg-white border border-dashed border-[#D5D9C9] flex flex-col items-center justify-center gap-1 hover:bg-[#F2ECE1] transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50"
+                className="flex min-h-[150px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/50 bg-card p-6 text-center transition hover:border-primary hover:bg-primary/5 active:scale-[0.99] cursor-pointer"
               >
                 {uploadingPhoto ? (
-                  <Loader2 className="h-6 w-6 text-[#2D5016] animate-spin" />
+                  <Loader2 className="h-9 w-9 animate-spin text-primary" />
                 ) : (
-                  <Camera className="h-6 w-6 text-[#2D5016]" />
-                )}
-                <span className="text-[10px] font-bold text-[#5C4A37]">
-                  {uploadingPhoto ? "Compressing..." : "Snap / Upload"}
-                </span>
-              </button>
-              
-              {/* Photo Preview block */}
-              {photoPreview ? (
-                <div className="w-[100px] h-[100px] rounded-2xl border border-[#2D5016] relative overflow-hidden flex items-center justify-center bg-black/5 shadow-2xs">
-                  <img
-                    src={photoPreview}
-                    alt="Tool Preview"
-                    className="w-full h-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleRemovePhoto}
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black transition"
-                    title="Remove Photo"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                  <div className="absolute bottom-0 inset-x-0 bg-[#2D5016]/80 text-white text-[8px] font-bold py-0.5 text-center">
-                    Captured
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                    <Camera className="h-7 w-7" />
                   </div>
-                </div>
-              ) : (
-                <div className="w-[100px] h-[100px] rounded-2xl bg-[#E8F0D5]/50 border border-dashed border-[#D5D9C9] flex flex-col items-center justify-center opacity-60">
-                  <ImageIcon className="h-6 w-6 text-[#5C4A37]" />
-                  <span className="text-[8px] text-[#5C4A37] mt-0.5">Preview</span>
-                </div>
-              )}
-            </div>
+                )}
+                <p className="text-base font-bold text-foreground">
+                  {uploadingPhoto
+                    ? locale === "kn"
+                      ? "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
+                      : "Uploading photo…"
+                    : locale === "kn"
+                    ? "ಕ್ಯಾಮೆರಾ ತೆರೆಯಿರಿ / ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ"
+                    : "Tap to Take Photo or Pick from Gallery"}
+                </p>
+              </button>
+            )}
+          </section>
 
-            {/* Optional URL input for E2E validation / manual override */}
-            <input
-              type="text"
-              placeholder="Or paste image URL (Optional)"
-              className="w-full text-xs font-semibold bg-white border border-[#D5D9C9] rounded-xl px-3.5 py-2.5 outline-none focus:border-[#2D5016] focus:ring-1 focus:ring-[#2D5016] transition-all"
-              value={imageUrl}
-              onChange={(e) => {
-                setImageUrl(e.target.value)
-                setPhotoPreview(e.target.value || null)
-              }}
-            />
-          </div>
-
-          {/* Tool Name */}
-          <div className="space-y-2">
-            <label className="text-[12px] font-bold text-[#5C4A37] block">
-              Tool Name *
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. 12m Carbon Fiber Pole, Power Tiller 12HP"
-              className="w-full text-[13px] font-semibold bg-white border border-[#D5D9C9] rounded-xl px-4 py-3 outline-none focus:border-[#2D5016] focus:ring-1 focus:ring-[#2D5016] transition-all text-[#1E2A12]"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-
-          {/* Category */}
-          <div className="space-y-2">
-            <label className="text-[12px] font-bold text-[#5C4A37] block">
-              Category *
-            </label>
-            <div className="relative">
-              <select
-                className="w-full text-[13px] font-semibold bg-white border border-[#D5D9C9] rounded-xl px-4 py-3 outline-none appearance-none focus:border-[#2D5016] focus:ring-1 focus:ring-[#2D5016] transition-all text-[#1E2A12]"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {categoryOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Condition Grade */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-[12px] font-bold text-[#5C4A37]">
-                Equipment Condition *
+          {/* 2. Tool Name & Category Tiles */}
+          <section className="space-y-3">
+            <div>
+              <label className="mb-1.5 block text-sm font-extrabold text-foreground">
+                {locale === "kn" ? "2. ಉಪಕರಣದ ಹೆಸರು *" : "2. Tool Name *"}
               </label>
-              <span className="text-[10px] text-[#2D5016] font-bold">
-                Inspected by Admin
-              </span>
+              <input
+                type="text"
+                required
+                placeholder={
+                  locale === "kn"
+                    ? "ಉದಾ: 40 ಅಡಿ ಅಡಿಕೆ ಕೋಲು, ಪವರ್ ಟಿಲ್ಲರ್"
+                    : "e.g. 40ft Carbon Areca Pole, Battery Sprayer"
+                }
+                className="min-h-[54px] w-full rounded-2xl border border-border bg-card px-4 text-base font-semibold text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { grade: "EXCELLENT", label: "Excellent", desc: "Like new, <1 yr" },
-                { grade: "GOOD", label: "Good", desc: "Well maintained" },
-                { grade: "FAIR", label: "Fair", desc: "Working, older" },
-              ].map((item) => (
-                <button
-                  type="button"
-                  key={item.grade}
-                  onClick={() => setConditionGrade(item.grade)}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
-                    conditionGrade === item.grade
-                      ? "bg-[#E8F0D5] border-[#2D5016] text-[#2D5016]"
-                      : "bg-white border-[#D5D9C9] text-[#5C4A37] hover:border-[#8B4513]/40"
-                  }`}
-                >
-                  <p className="text-[12px] font-bold">{item.label}</p>
-                  <p className="text-[9px] opacity-75">{item.desc}</p>
-                </button>
-              ))}
-            </div>
-          </div>
 
-          {/* Daily Rate & Security Deposit Grid */}
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-4">
-              {/* Daily Rental Rate */}
-              <div className="space-y-2">
-                <label className="text-[12px] font-bold text-[#5C4A37] block">
-                  Your Daily Rate *
-                </label>
-                <div className="flex items-center bg-white border border-[#D5D9C9] rounded-xl px-3 py-3 focus-within:border-[#2D5016] focus-within:ring-1 focus-within:ring-[#2D5016] transition-all">
-                  <span className="text-[15px] font-bold text-[#2D5016] mr-1.5">₹</span>
+            <div>
+              <label className="mb-2 block text-sm font-extrabold text-foreground">
+                {locale === "kn" ? "ಉಪಕರಣದ ವಿಧ ಆಯ್ಕೆಮಾಡಿ" : "Choose Tool Type"}
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {CATEGORY_TILES.map((tile) => {
+                  const Icon = tile.icon
+                  const isSelected = category === tile.value
+                  return (
+                    <button
+                      key={tile.value}
+                      type="button"
+                      onClick={() => setCategory(tile.value)}
+                      className={`flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-center transition cursor-pointer ${
+                        isSelected
+                          ? "border-primary bg-primary/12 text-primary ring-1 ring-primary font-extrabold"
+                          : "border-border bg-card text-foreground hover:border-primary/40 font-semibold"
+                      }`}
+                    >
+                      <Icon className="h-6 w-6 shrink-0" />
+                      <span className="text-xs leading-tight">
+                        {locale === "kn" ? tile.labelKn : tile.labelEn}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* 3. Daily Rent & Refundable Advance */}
+          <section className="space-y-3">
+            <label className="block text-sm font-extrabold text-foreground">
+              {locale === "kn" ? "3. ದಿನದ ಬಾಡಿಗೆ ಮತ್ತು ಮುಂಗಡ ಹಣ" : "3. Daily Rent & Refundable Advance"}
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-muted-foreground">
+                  {locale === "kn" ? "ದಿನದ ಬಾಡಿಗೆ (₹) *" : "Daily Rent (₹) *"}
+                </span>
+                <div className="flex min-h-[56px] items-center rounded-2xl border border-border bg-card px-3.5 focus-within:border-primary">
+                  <span className="font-mono text-lg font-extrabold text-primary mr-1.5">₹</span>
                   <input
                     type="number"
+                    inputMode="numeric"
                     required
-                    placeholder="e.g. 500"
                     min="100"
                     max="15000"
-                    className="bg-transparent border-0 outline-none p-0 text-[13px] font-semibold text-[#1E2A12] w-full focus:ring-0 focus:outline-none"
+                    placeholder="350"
+                    className="w-full bg-transparent font-mono text-lg font-extrabold tabular-nums text-foreground outline-hidden"
                     value={pricePerDay}
                     onChange={(e) => setPricePerDay(e.target.value)}
                   />
-                  <span className="text-[11px] font-bold text-[#5C4A37] ml-1">/day</span>
                 </div>
               </div>
 
-              {/* Security Deposit */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-[12px] font-bold text-[#5C4A37]">
-                    Security Deposit
-                  </label>
-                  <span className="bg-[#E8F0D5] text-[#2D5016] text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded leading-none">
-                    Refundable
-                  </span>
-                </div>
-                <div className="flex items-center bg-white border border-[#D5D9C9] rounded-xl px-3 py-3 focus-within:border-[#2D5016] focus-within:ring-1 focus-within:ring-[#2D5016] transition-all">
-                  <span className="text-[15px] font-bold text-[#2D5016] mr-1.5">₹</span>
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-muted-foreground">
+                  {locale === "kn" ? "ವಾಪಸ್ ಸಿಗುವ ಮುಂಗಡ (₹)" : "Refundable Advance (₹)"}
+                </span>
+                <div className="flex min-h-[56px] items-center rounded-2xl border border-border bg-card px-3.5 focus-within:border-primary">
+                  <span className="font-mono text-lg font-extrabold text-primary mr-1.5">₹</span>
                   <input
                     type="number"
-                    placeholder="e.g. 1000"
-                    className="bg-transparent border-0 outline-none p-0 text-[13px] font-semibold text-[#1E2A12] w-full focus:ring-0 focus:outline-none"
+                    inputMode="numeric"
+                    placeholder="500"
+                    className="w-full bg-transparent font-mono text-lg font-extrabold tabular-nums text-foreground outline-hidden"
                     value={deposit}
                     onChange={(e) => setDeposit(e.target.value)}
                   />
                 </div>
               </div>
             </div>
-            <p className="text-[10px] text-[#5C4A37]/80 flex items-start gap-1.5">
-              <Lightbulb size={13} className="shrink-0 mt-0.5 text-amber-600" />
-              <span>Platform guardrails: ₹100 – ₹15,000/day. You decide your rate; admin reviews quality before activating.</span>
-            </p>
-          </div>
+          </section>
 
-          {/* Operator Settings Block */}
-          <div className="bg-white border border-[#D5D9C9] rounded-2xl p-4 space-y-4 shadow-[0_2px_8px_rgba(20,54,38,0.02)]">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="text-[12px] font-bold text-[#1E2A12]">
-                  Requires Certified Operator?
-                </h4>
-                <p className="text-[10px] text-[#5C4A37] mt-0.5">
-                  Platform dispatches verified operators automatically to farmers
-                </p>
-              </div>
-              
-              {/* Custom Toggle Switch */}
-              <button
-                type="button"
-                onClick={() => setRequiresOperator(!requiresOperator)}
-                className={`relative h-[26px] w-[46px] rounded-full transition-colors ${
-                  requiresOperator ? "bg-[#2D5016]" : "bg-[#C9BFB3]"
-                }`}
-              >
-                <span
-                  className={`absolute top-[3px] block h-5 w-5 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.15)] transition-all ${
-                    requiresOperator ? "left-[23px]" : "left-[3px]"
-                  }`}
-                />
-              </button>
+          {/* 4. Your Village / Area */}
+          <section className="space-y-2.5">
+            <label className="block text-sm font-extrabold text-foreground">
+              {locale === "kn" ? "4. ನಿಮ್ಮ ಗ್ರಾಮ / ಪ್ರದೇಶ" : "4. Your Village / Area"}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {VILLAGE_CHIPS.map((v) => {
+                const isSelected = village === v
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setVillage(v)}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                      isSelected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground hover:border-primary/40"
+                    }`}
+                  >
+                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <span>{v}</span>
+                  </button>
+                )
+              })}
             </div>
+            <input
+              type="text"
+              value={village}
+              onChange={(e) => setVillage(e.target.value)}
+              placeholder="Or type your village name"
+              className="min-h-[48px] w-full rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground focus:border-primary focus:outline-hidden"
+            />
+          </section>
 
-            {requiresOperator && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="pt-4 border-t border-[#F2ECE1] space-y-2"
-              >
-                <label className="text-[11px] font-bold text-[#5C4A37] block">
-                  Operator Daily Fee *
-                </label>
-                <div className="flex items-center bg-[#FAF7F0] border border-[#D5D9C9] rounded-xl px-3 py-2.5 focus-within:border-[#2D5016] focus-within:ring-1 focus-within:ring-[#2D5016] transition-all">
-                  <span className="text-[13px] font-bold text-[#8B4513] mr-1.5">₹</span>
-                  <input
-                    type="number"
-                    required={requiresOperator}
-                    placeholder="e.g. 500"
-                    className="bg-transparent border-0 outline-none p-0 text-[13px] font-semibold text-[#1E2A12] w-full focus:ring-0 focus:outline-none"
-                    value={operatorFee}
-                    onChange={(e) => setOperatorFee(e.target.value)}
-                  />
-                  <span className="text-[10px] font-bold text-[#5C4A37] ml-1">/day</span>
-                </div>
-              </motion.div>
-            )}
-          </div>
-
-          {/* Brief Description */}
-          <div className="space-y-2">
-            <label className="text-[12px] font-bold text-[#5C4A37] block">
-              Brief Description *
+          {/* Optional Short Note */}
+          <section className="space-y-1.5">
+            <label className="block text-xs font-bold text-muted-foreground">
+              {locale === "kn" ? "ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ (ಐಚ್ಛಿಕ)" : "Extra Note (Optional)"}
             </label>
             <textarea
-              required
-              rows={4}
-              placeholder="Describe tool model, age, working condition, attachments included..."
-              className="w-full text-[13px] font-semibold bg-white border border-[#D5D9C9] rounded-xl px-4 py-3 outline-none focus:border-[#2D5016] focus:ring-1 focus:ring-[#2D5016] transition-all text-[#1E2A12] resize-none"
+              rows={2}
+              placeholder={
+                locale === "kn"
+                  ? "ಉದಾ: ಬೆಳಿಗ್ಗೆ 7 ರಿಂದ ಸಿಗುತ್ತದೆ, ಉತ್ತಮ ಸ್ಥಿತಿಯಲ್ಲಿದೆ"
+                  : "e.g. Good condition, pickup from near temple road"
+              }
+              className="w-full rounded-2xl border border-border bg-card p-3.5 text-sm font-medium text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-hidden resize-none"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
-          </div>
-
-          {/* Quantity owned counter */}
-          <div className="space-y-2">
-            <label className="text-[12px] font-bold text-[#5C4A37] block">
-              Quantity / Instances Owned
-            </label>
-            <div className="flex items-center justify-between bg-white border border-[#D5D9C9] rounded-xl px-4 py-3">
-              <span className="text-[13px] font-bold text-[#1E2A12]">
-                {quantity} Unit{quantity > 1 ? "s" : ""}
-              </span>
-              
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleDecrement}
-                  disabled={quantity <= 1}
-                  className="w-8 h-8 rounded-lg border border-[#D5D9C9] flex items-center justify-center hover:bg-[#FAF7F0] disabled:opacity-30 transition-all text-[#1C1208]"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleIncrement}
-                  className="w-8 h-8 rounded-lg border border-[#D5D9C9] flex items-center justify-center hover:bg-[#FAF7F0] transition-all text-[#1C1208]"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
+          </section>
 
           {error && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-xs text-[#C0392B] font-bold text-center pt-2"
-            >
+            <p className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-center text-sm font-bold text-destructive">
               {error}
-            </motion.p>
+            </p>
           )}
         </form>
-      </motion.div>
+      </main>
 
-      {/* Sticky Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#FAF7F0] border-t border-[#F2ECE1] py-4 px-4 flex justify-center z-20">
-        <Button
-          onClick={handleSubmit}
-          className="w-full max-w-[350px] bg-[#2D5016] hover:bg-[#1E3A0F] text-white font-bold h-14 rounded-xl flex items-center justify-center gap-2 transition-all shadow-[0_4px_12px_rgba(45,80,22,0.25)] active:scale-[0.98]"
-          disabled={loading}
-        >
-          {loading ? (
-            <Loader2 className="h-5 w-5 animate-spin text-white" />
-          ) : (
-            <>
-              <Check className="h-5 w-5 stroke-[2.5]" />
-              <span className="text-[15px] tracking-wide">List My Tool</span>
-            </>
-          )}
-        </Button>
+      {/* Sticky Submit Footer */}
+      <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-border bg-card/95 backdrop-blur-md p-4 pb-safe">
+        <div className="mx-auto max-w-lg">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={loading}
+            className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-base font-extrabold text-primary-foreground shadow-md transition hover:bg-[#2E7D32] active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+          >
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                <Check className="h-5 w-5 stroke-[2.5]" />
+                <span>{locale === "kn" ? "ಈಗಲೇ ಪಟ್ಟಿ ಮಾಡಿ" : "List My Tool Now"}</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* One-Time Phone Completion Prompt for Tool Listings */}
       <PhoneCompletionModal
         isOpen={showPhoneModal}
         onClose={() => setShowPhoneModal(false)}

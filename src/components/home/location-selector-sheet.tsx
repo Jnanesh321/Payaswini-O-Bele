@@ -84,10 +84,10 @@ export function LocationSelectorSheet({
                 </div>
                 <div>
                   <h3 className="font-display text-sm font-bold text-foreground">
-                    {locale === "kn" ? "ಸೇವಾ ಕೇಂದ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ" : "Select Operating Cluster"}
+                    {locale === "kn" ? "ಗ್ರಾಮ / ಪ್ರದೇಶ ಆಯ್ಕೆಮಾಡಿ" : "Select Village / Area"}
                   </h3>
                   <p className="text-[11px] text-muted-foreground">
-                    {locale === "kn" ? "ಕಾಸರಗೋಡು ಮತ್ತು ದಕ್ಷಿಣ ಕನ್ನಡ ಪ್ರದೇಶಗಳು" : "Kasaragod & Dakshina Kannada Hubs"}
+                    {locale === "kn" ? "ಕಾಸರಗೋಡು ಮತ್ತು ದಕ್ಷಿಣ ಕನ್ನಡ" : "Kasaragod & Dakshina Kannada"}
                   </p>
                 </div>
               </div>

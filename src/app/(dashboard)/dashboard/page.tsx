@@ -204,15 +204,15 @@ export default function DashboardPage() {
           ) : activeRentals.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/60 p-6 text-center">
               <Package size={28} className="text-muted-foreground/50 mb-2" />
-              <p className="text-xs font-bold text-foreground">No active rentals right now</p>
+              <p className="text-xs font-bold text-foreground">No bookings right now</p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Need a power tiller or carbon pole for your harvest?
+                Need a harvesting pole, sprayer, or tiller for your farm?
               </p>
               <Link
-                href="/tools"
-                className="mt-3 inline-flex items-center gap-1 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+                href="/"
+                className="mt-3 inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition hover:bg-[#2E7D32]"
               >
-                <Plus size={13} /> Explore Catalog
+                <Plus size={14} /> Tools Near You
               </Link>
             </div>
           ) : (

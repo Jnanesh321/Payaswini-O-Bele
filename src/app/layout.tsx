@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Lora, Nunito } from "next/font/google"
+import { Inter, JetBrains_Mono, Noto_Sans_Kannada } from "next/font/google"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages } from "next-intl/server"
 import "./globals.css"
@@ -8,9 +8,24 @@ import { ThemeProvider } from "@/components/providers/theme-provider"
 import { SiteChrome } from "@/components/layout/site-chrome"
 import { cn } from "@/lib/utils"
 
-const nunito = Nunito({ subsets: ["latin"], variable: "--font-sans", display: "swap" })
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+})
 
-const lora = Lora({ subsets: ["latin"], variable: "--font-heading", display: "swap" })
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+})
+
+const notoSansKannada = Noto_Sans_Kannada({
+  subsets: ["kannada"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-kannada",
+  display: "swap",
+})
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -63,7 +78,16 @@ export default async function RootLayout({
   const messages = await getMessages()
 
   return (
-    <html lang={locale} className={cn(nunito.variable, lora.variable, "font-sans")} suppressHydrationWarning>
+    <html
+      lang={locale}
+      className={cn(
+        inter.variable,
+        jetbrainsMono.variable,
+        notoSansKannada.variable,
+        "font-sans"
+      )}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen bg-background text-foreground font-sans antialiased transition-colors duration-200">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
           <SessionProvider>

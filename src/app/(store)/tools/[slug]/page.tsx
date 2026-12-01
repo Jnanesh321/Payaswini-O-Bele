@@ -2,19 +2,18 @@
 
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
-import Link from "next/link"
 import {
-  ShieldCheck,
-  Calendar,
   ChevronLeft,
   Check,
-  Info,
   User as UserIcon,
   Wrench,
   Loader2,
-  Star,
+  Phone,
+  MessageCircle,
+  MapPin,
+  Calendar,
+  ArrowRight,
 } from "lucide-react"
-import { useCartStore } from "@/store/cart"
 import { formatPrice, calculateRentalPrice, getLocaleName, getLocaleDescription } from "@/lib/utils"
 import { useLocale, useTranslations } from "next-intl"
 import { FarmerShell } from "@/components/layout/farmer-shell"
@@ -24,6 +23,10 @@ import { BookingBottomSheet } from "@/components/tools/booking-bottom-sheet"
 interface ToolOwner {
   id: string
   name: string
+  phone?: string | null
+  village?: string | null
+  taluk?: string | null
+  district?: string | null
 }
 
 interface ToolOwnerOffer {
@@ -31,6 +34,7 @@ interface ToolOwnerOffer {
   assetCode: string
   ownerId: string
   ownerName: string
+  ownerPhone?: string | null
   ownerLocation: string
   taluk?: string
   pricePerDay: number
@@ -66,14 +70,22 @@ interface ToolDetail {
   ownerOffers?: ToolOwnerOffer[]
 }
 
-const renderTiers = [
-  { label: "1 Day", days: 1 },
-  { label: "3 Days", days: 3 },
-  { label: "1 Wk", days: 7 },
-  { label: "1 Mo", days: 30 },
+const DAY_TIERS = [
+  { labelEn: "1 Day", labelKn: "1 ದಿನ", days: 1 },
+  { labelEn: "2 Days", labelKn: "2 ದಿನ", days: 2 },
+  { labelEn: "3 Days", labelKn: "3 ದಿನ", days: 3 },
+  { labelEn: "7 Days", labelKn: "7 ದಿನ", days: 7 },
 ]
 
 type Scenario = "self" | "operator"
+
+function normalizePhoneForLinks(phone?: string | null): string | null {
+  if (!phone) return null
+  const digits = phone.replace(/\D/g, "")
+  if (digits.length === 10) return `91${digits}`
+  if (digits.length === 12 && digits.startsWith("91")) return digits
+  return digits.length >= 10 ? digits : null
+}
 
 export default function ToolDetailPage() {
   const params = useParams()
@@ -81,16 +93,13 @@ export default function ToolDetailPage() {
   const locale = useLocale()
   const tc = useTranslations("categories")
   const fp = (n: number) => formatPrice(n, locale)
-  const addItem = useCartStore((s) => s.addItem)
+
   const [tool, setTool] = useState<ToolDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [selectedDays, setSelectedDays] = useState(1)
-  const [startDate, setStartDate] = useState("")
-  const [endDate, setEndDate] = useState("")
   const [scenario, setScenario] = useState<Scenario>("self")
   const [isBookingSheetOpen, setIsBookingSheetOpen] = useState(false)
   const [selectedOwnerOffer, setSelectedOwnerOffer] = useState<ToolOwnerOffer | null>(null)
-  const [expandedOwnerId, setExpandedOwnerId] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchTool = async () => {
@@ -101,7 +110,6 @@ export default function ToolDetailPage() {
         setTool(toolData)
         if (toolData?.ownerOffers && toolData.ownerOffers.length > 0) {
           setSelectedOwnerOffer(toolData.ownerOffers[0])
-          setExpandedOwnerId(toolData.ownerOffers[0].instanceId)
         }
         if (toolData?.requiresCertifiedOperator) {
           setScenario(toolData.canSelfOperate ? "self" : "operator")
@@ -117,7 +125,10 @@ export default function ToolDetailPage() {
 
   if (loading) {
     return (
-      <FarmerShell eyebrow="Equipment" title="Loading Tool…">
+      <FarmerShell
+        eyebrow={locale === "kn" ? "ಉಪಕರಣ" : "Tool"}
+        title={locale === "kn" ? "ಲೋಡ್ ಆಗುತ್ತಿದೆ…" : "Loading Tool…"}
+      >
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -127,22 +138,22 @@ export default function ToolDetailPage() {
 
   if (!tool) {
     return (
-      <FarmerShell eyebrow="Equipment" title="Tool Not Found">
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Wrench size={32} className="text-muted-foreground mb-2" />
-          <p className="text-xs text-muted-foreground">The requested machine does not exist.</p>
+      <FarmerShell
+        eyebrow={locale === "kn" ? "ಉಪಕರಣ" : "Tool"}
+        title={locale === "kn" ? "ಉಪಕರಣ ಸಿಗಲಿಲ್ಲ" : "Tool Not Found"}
+      >
+        <div className="flex flex-col items-center justify-center py-16 text-center space-y-3">
+          <Wrench size={36} className="text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            {locale === "kn" ? "ಈ ಉಪಕರಣ ಲಭ್ಯವಿಲ್ಲ." : "This tool could not be found."}
+          </p>
           <button
             type="button"
-            onClick={() => {
-              if (typeof window !== "undefined" && window.history.length > 1) {
-                router.back()
-              } else {
-                router.push("/")
-              }
-            }}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline cursor-pointer"
+            onClick={() => router.push("/")}
+            className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground cursor-pointer"
           >
-            <ChevronLeft size={14} /> Back
+            <ChevronLeft size={16} />
+            <span>{locale === "kn" ? "ಹತ್ತಿರದ ಉಪಕರಣಗಳು" : "Tools Near You"}</span>
           </button>
         </div>
       </FarmerShell>
@@ -157,53 +168,31 @@ export default function ToolDetailPage() {
 
   const activePricePerDay = selectedOwnerOffer ? selectedOwnerOffer.pricePerDay : tool.pricePerDay
   const activeDeposit = selectedOwnerOffer ? selectedOwnerOffer.deposit : tool.deposit
-  const activeOwnerId = selectedOwnerOffer ? selectedOwnerOffer.ownerId : (tool.toolOwner?.id || "")
-  const activeOwnerName = selectedOwnerOffer ? selectedOwnerOffer.ownerName : (tool.toolOwner?.name || "Verified Tool Owner")
+  const activeOwnerName = selectedOwnerOffer
+    ? selectedOwnerOffer.ownerName
+    : tool.toolOwner?.name || (locale === "kn" ? "ಸ್ಥಳೀಯ ಮಾಲೀಕರು" : "Local Owner")
+  const activeVillage =
+    selectedOwnerOffer?.ownerLocation ||
+    [tool.toolOwner?.village, tool.toolOwner?.taluk].filter(Boolean).join(", ") ||
+    "Kalathur, Kasaragod"
+  const rawOwnerPhone = selectedOwnerOffer?.ownerPhone || tool.toolOwner?.phone
+  const normalizedPhone = normalizePhoneForLinks(rawOwnerPhone)
 
-  const handleAddToCart = () => {
-    const sd = startDate ? new Date(startDate) : new Date()
-    const ed = endDate
-      ? new Date(endDate)
-      : new Date(sd.getTime() + selectedDays * 24 * 60 * 60 * 1000)
-    const basePricing = calculateRentalPrice(activePricePerDay, sd, ed)
-    const totalOperatorFee = operatorFeePerDay * basePricing.days
-    const totalAmount = basePricing.totalAmount + totalOperatorFee
-
-    addItem({
-      id: `${tool.id}-${Date.now()}`,
-      toolId: tool.id,
-      name: tool.name,
-      translations: tool.translations || undefined,
-      pricePerDay: activePricePerDay,
-      deposit: activeDeposit,
-      image: (selectedOwnerOffer?.images?.[0]) || tool.images?.[0] || "",
-      quantity: 1,
-      days: basePricing.days,
-      startDate: sd,
-      endDate: ed,
-      serviceType,
-      toolOwnerId: activeOwnerId,
-      operatorFeePerDay,
-      totalOperatorFee,
-      discount: basePricing.discount,
-      totalAmount,
-    })
-
-    router.push("/cart")
-  }
-
-  const estimatedStartDate = startDate ? new Date(startDate) : new Date()
-  const estimatedEndDate = endDate
-    ? new Date(endDate)
-    : new Date(estimatedStartDate.getTime() + selectedDays * 24 * 60 * 60 * 1000)
+  const estimatedStartDate = new Date()
+  const estimatedEndDate = new Date(estimatedStartDate.getTime() + selectedDays * 24 * 60 * 60 * 1000)
   const estimatedPricing = calculateRentalPrice(activePricePerDay, estimatedStartDate, estimatedEndDate)
-  const estimatedTotal = estimatedPricing.totalAmount + (operatorFeePerDay * estimatedPricing.days)
+  const rentSubtotal = estimatedPricing.totalAmount + operatorFeePerDay * estimatedPricing.days
+  const totalDueOnPickup = rentSubtotal + activeDeposit
+
+  const whatsappText = encodeURIComponent(
+    `Namaskara ${activeOwnerName.split(" ")[0]}, I saw your ${tool.name} on O~Bele and would like to ask about renting it.`
+  )
 
   return (
     <FarmerShell
       eyebrow={tc(tool.category)}
       title={getLocaleName(tool, locale)}
-      subtitle={`Renting from ${activeOwnerName}`}
+      subtitle={activeVillage}
       headerRight={
         <button
           type="button"
@@ -214,247 +203,251 @@ export default function ToolDetailPage() {
               router.push("/")
             }
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:text-foreground transition active:scale-95 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-foreground hover:bg-muted transition active:scale-95 cursor-pointer"
           aria-label="Back"
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={20} />
         </button>
       }
     >
-      <div className="flex flex-col gap-4">
-        {/* ── Image Gallery ─────────────────────────────────── */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/10 to-accent/10 shadow-sm flex items-center justify-center p-6">
+      <div className="flex flex-col gap-4 pb-6">
+        {/* ── 1. Large Hero Photo ──────────────────────────────────────── */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-xs">
           <ToolImage
-            src={(selectedOwnerOffer?.images?.[0]) || tool.images?.[0]}
+            src={selectedOwnerOffer?.images?.[0] || tool.images?.[0]}
             alt={tool.name}
             category={tool.category}
             toolName={tool.name}
-            className="h-full w-full max-h-[90%] object-contain drop-shadow-md"
-            fallbackClassName="h-full w-full max-h-[90%] object-contain drop-shadow-md"
+            className="h-full w-full object-cover"
+            fallbackClassName="h-full w-full object-contain p-6"
           />
-          <span className="absolute right-3 top-3 rounded-full bg-card/90 px-2.5 py-1 text-[10px] font-bold text-primary shadow-sm backdrop-blur-sm border border-border">
-            {tool.availableCount > 0 ? `${tool.availableCount} Available` : "Reserved"}
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#1E5631] px-3 py-1 text-xs font-bold text-white shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-emerald-300" />
+            {tool.availableCount > 0
+              ? locale === "kn"
+                ? "ಇಂದು ಲಭ್ಯವಿದೆ"
+                : "Available Today"
+              : locale === "kn"
+              ? "ಬಾಡಿಗೆಯಲ್ಲಿದೆ"
+              : "Booked Today"}
           </span>
         </div>
 
-        {/* ── Pricing & Specs Header ────────────────────────── */}
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <div className="flex items-baseline justify-between">
-            <div>
-              <span className="font-display text-2xl font-bold text-primary">
-                {fp(activePricePerDay)}
-              </span>
-              <span className="text-xs text-muted-foreground"> / day</span>
+        {/* ── 2. Human Trust Strip (Owner + Call + WhatsApp) ───────────── */}
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                <UserIcon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-foreground truncate">{activeOwnerName}</p>
+                <p className="flex items-center gap-1 text-xs text-muted-foreground truncate">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span>{activeVillage}</span>
+                </p>
+              </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-              {activeDeposit > 0 ? (
-                `Deposit: ${fp(activeDeposit)}`
-              ) : (
-                <span className="inline-flex items-center gap-1">
-                  <Check size={11} className="shrink-0" />
-                  <span>Zero Deposit</span>
-                </span>
-              )}
-            </span>
           </div>
 
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            {getLocaleDescription(tool, locale)}
-          </p>
-
-          {/* Specs tags */}
-          {tool.specs && Object.keys(tool.specs).length > 0 && (
-            <div className="mt-3 grid grid-cols-2 gap-1.5 border-t border-border/60 pt-2.5">
-              {Object.entries(tool.specs).map(([k, v]) => (
-                <div key={k} className="rounded-lg bg-background p-2 text-[10px]">
-                  <span className="text-muted-foreground uppercase tracking-wider">{k}: </span>
-                  <span className="font-bold text-foreground">{v}</span>
-                </div>
-              ))}
+          {normalizedPhone && (
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <a
+                href={`tel:+${normalizedPhone}`}
+                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-bold text-foreground hover:bg-muted active:scale-97 transition"
+              >
+                <Phone className="h-4 w-4 text-primary shrink-0" />
+                <span>{locale === "kn" ? "ಕರೆ ಮಾಡಿ" : "Call Owner"}</span>
+              </a>
+              <a
+                href={`https://wa.me/${normalizedPhone}?text=${whatsappText}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#25D366]/15 border border-[#25D366]/40 px-3 py-2.5 text-sm font-bold text-[#128C7E] dark:text-[#25D366] hover:bg-[#25D366]/25 active:scale-97 transition"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" />
+                <span>{locale === "kn" ? "ವಾಟ್ಸಾಪ್" : "Ask on WhatsApp"}</span>
+              </a>
             </div>
           )}
         </div>
 
-        {/* ── Verified Owner Listings (Zomato-Hotel Model) ── */}
-        {tool.ownerOffers && tool.ownerOffers.length > 0 && (
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm text-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-display text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <UserIcon size={14} className="text-secondary" /> Choose Tool Owner
-                </h4>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
-                  Different owners offer custom pricing, machine quality, and condition grades.
-                </p>
+        {/* ── 3. Description & Specs ───────────────────────────────────── */}
+        {getLocaleDescription(tool, locale) && (
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-2.5">
+            <p className="text-sm leading-relaxed text-foreground/90">
+              {getLocaleDescription(tool, locale)}
+            </p>
+            {tool.specs && Object.keys(tool.specs).length > 0 && (
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
+                {Object.entries(tool.specs).map(([k, v]) => (
+                  <div key={k} className="rounded-xl bg-muted/50 px-3 py-2 text-xs">
+                    <span className="text-muted-foreground">{k}: </span>
+                    <span className="font-bold text-foreground">{v}</span>
+                  </div>
+                ))}
               </div>
-              <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                {tool.ownerOffers.length} Listings
-              </span>
-            </div>
+            )}
+          </div>
+        )}
 
-            <div className="space-y-2 pt-1">
+        {/* ── 4. Choose Other Owner (if multiple) ──────────────────────── */}
+        {tool.ownerOffers && tool.ownerOffers.length > 1 && (
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-2.5">
+            <h4 className="text-sm font-bold text-foreground">
+              {locale === "kn" ? "ಮಾಲೀಕರನ್ನು ಆಯ್ಕೆಮಾಡಿ" : "Choose Owner"}
+            </h4>
+            <div className="space-y-2">
               {tool.ownerOffers.map((offer) => {
                 const isSelected = selectedOwnerOffer?.instanceId === offer.instanceId
-                const isExpanded = expandedOwnerId === offer.instanceId
-
                 return (
-                  <div
+                  <button
                     key={offer.instanceId}
-                    className={`rounded-xl border transition-all ${
+                    type="button"
+                    onClick={() => setSelectedOwnerOffer(offer)}
+                    className={`flex min-h-[52px] w-full items-center justify-between rounded-xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-primary bg-primary/5 ring-1 ring-primary/40 shadow-xs"
-                        : "border-border bg-background hover:border-primary/30"
+                        ? "border-primary bg-primary/8 ring-1 ring-primary"
+                        : "border-border bg-background hover:border-primary/40"
                     }`}
                   >
-                    <div
-                      onClick={() => {
-                        setSelectedOwnerOffer(offer)
-                        setExpandedOwnerId(isExpanded ? null : offer.instanceId)
-                      }}
-                      className="flex cursor-pointer items-center justify-between p-3"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                            isSelected ? "border-primary bg-primary text-white" : "border-muted-foreground/40"
-                          }`}
-                        >
-                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-xs text-foreground">{offer.ownerName}</span>
-                            <span className="rounded bg-accent/20 px-1 py-0.5 text-[9px] font-bold text-accent inline-flex items-center">
-                              <Check size={9} className="shrink-0" />
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-muted-foreground">{offer.ownerLocation}</span>
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="font-heading font-extrabold text-sm text-foreground">
-                          {fp(offer.pricePerDay)}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground"> / day</span>
-                      </div>
+                    <div>
+                      <p className="text-sm font-bold text-foreground">{offer.ownerName}</p>
+                      <p className="text-xs text-muted-foreground">{offer.ownerLocation}</p>
                     </div>
-
-                    {isExpanded && (
-                      <div className="border-t border-border/60 bg-card/60 p-3 pt-2 text-[11px] space-y-2">
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground">Machine Quality:</span>
-                          <span className="font-bold text-primary">Grade {offer.conditionGrade}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground">Owner Rating:</span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
-                            <Star size={11} className="fill-amber-500 text-amber-500 shrink-0" />
-                            <span>{offer.rating.toFixed(1)} ({offer.reviewCount} rentals)</span>
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-muted-foreground">Security Deposit:</span>
-                          <span className="font-semibold text-foreground">{fp(offer.deposit)}</span>
-                        </div>
-                        {offer.notes && (
-                          <p className="text-[10px] text-muted-foreground bg-background p-2 rounded-lg italic">
-                            &ldquo;{offer.notes}&rdquo;
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                    <div className="text-right">
+                      <span className="font-mono text-base font-extrabold tabular-nums text-primary">
+                        {fp(offer.pricePerDay)}
+                      </span>
+                      <span className="text-xs text-muted-foreground"> / day</span>
+                    </div>
+                  </button>
                 )
               })}
             </div>
           </div>
         )}
 
-        {/* ── Certified Operator Toggle (if applicable) ─────── */}
+        {/* ── 5. Operator Option (if required) ─────────────────────────── */}
         {tool.requiresCertifiedOperator && (
-          <div className="rounded-2xl border border-secondary/30 bg-secondary/10 p-3.5 shadow-sm text-xs">
-            <h4 className="font-display text-xs font-bold text-secondary mb-2 flex items-center gap-1.5">
-              <ShieldCheck size={14} /> Certified Operation Mode
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-2.5">
+            <h4 className="text-sm font-bold text-foreground">
+              {locale === "kn" ? "ಆಪರೇಟರ್ ಬೇಕೇ?" : "Need an Operator?"}
             </h4>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setScenario("operator")}
-                className={`rounded-xl border p-2.5 text-center transition ${
+                className={`min-h-[52px] rounded-xl border p-3 text-center transition ${
                   scenario === "operator"
-                    ? "border-secondary bg-white text-secondary font-bold shadow-sm"
-                    : "border-secondary/30 text-muted-foreground"
+                    ? "border-primary bg-primary/10 text-primary font-bold"
+                    : "border-border text-muted-foreground"
                 }`}
               >
-                <div className="text-xs">With Operator</div>
-                <div className="text-[10px] text-muted-foreground">+{fp(tool.operatorFeePerDay)}/d</div>
+                <div className="text-sm font-bold">
+                  {locale === "kn" ? "ಆಪರೇಟರ್ ಜೊತೆ" : "With Operator"}
+                </div>
+                <div className="font-mono text-xs tabular-nums">+{fp(tool.operatorFeePerDay)}/day</div>
               </button>
               <button
                 type="button"
                 disabled={!tool.canSelfOperate}
                 onClick={() => setScenario("self")}
-                className={`rounded-xl border p-2.5 text-center transition ${
+                className={`min-h-[52px] rounded-xl border p-3 text-center transition ${
                   scenario === "self"
-                    ? "border-primary bg-white text-primary font-bold shadow-sm"
+                    ? "border-primary bg-primary/10 text-primary font-bold"
                     : "border-border text-muted-foreground opacity-60"
                 }`}
               >
-                <div className="text-xs">Self Operate</div>
-                <div className="text-[10px]">
-                  {tool.canSelfOperate ? "Permission granted" : "Requires owner grant"}
+                <div className="text-sm font-bold">
+                  {locale === "kn" ? "ನೀವೇ ಬಳಸಿ" : "Use It Yourself"}
+                </div>
+                <div className="text-xs">
+                  {tool.canSelfOperate
+                    ? locale === "kn"
+                      ? "ಅನುಮತಿ ಇದೆ"
+                      : "No extra fee"
+                    : locale === "kn"
+                    ? "ಆಪರೇಟರ್ ಅಗತ್ಯ"
+                    : "Operator needed"}
                 </div>
               </button>
             </div>
           </div>
         )}
 
-        {/* ── Rental Duration Selector ──────────────────────── */}
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm text-xs">
-          <h4 className="font-display text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
-            <Calendar size={14} className="text-primary" /> Rental Duration
-          </h4>
-          <div className="grid grid-cols-4 gap-1.5">
-            {renderTiers.map((tier) => (
-              <button
-                key={tier.days}
-                type="button"
-                onClick={() => setSelectedDays(tier.days)}
-                className={`rounded-xl border py-2 text-center text-xs font-bold transition ${
-                  selectedDays === tier.days
-                    ? "border-primary bg-primary text-white shadow-sm"
-                    : "border-border bg-card text-muted-foreground hover:border-primary/40"
-                }`}
-              >
-                {tier.label}
-              </button>
-            ))}
+        {/* ── 6. Clear Price Breakdown Box & Book CTA ──────────────────── */}
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-4">
+          <div>
+            <h4 className="mb-2 flex items-center gap-1.5 text-sm font-bold text-foreground">
+              <Calendar className="h-4 w-4 text-primary" />
+              <span>{locale === "kn" ? "ಎಷ್ಟು ದಿನ ಬೇಕು?" : "How Many Days?"}</span>
+            </h4>
+            <div className="grid grid-cols-4 gap-2">
+              {DAY_TIERS.map((tier) => (
+                <button
+                  key={tier.days}
+                  type="button"
+                  onClick={() => setSelectedDays(tier.days)}
+                  className={`min-h-[48px] rounded-xl border py-2 text-center text-sm font-bold transition ${
+                    selectedDays === tier.days
+                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                      : "border-border bg-background text-foreground hover:border-primary/40"
+                  }`}
+                >
+                  {locale === "kn" ? tier.labelKn : tier.labelEn}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between rounded-xl bg-background p-2.5">
-            <span className="text-[11px] text-muted-foreground">Estimated Total:</span>
-            <span className="font-display text-sm font-bold text-primary">
-              {fp(estimatedTotal)}
-            </span>
+          <div className="space-y-2 rounded-xl bg-muted/50 p-3.5 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">
+                {locale === "kn" ? "ದಿನದ ಬಾಡಿಗೆ" : "Daily Rent"} ({selectedDays}{" "}
+                {selectedDays === 1 ? "day" : "days"})
+              </span>
+              <span className="font-mono font-bold tabular-nums text-foreground">
+                {fp(rentSubtotal)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">
+                {locale === "kn" ? "ವಾಪಸ್ ಸಿಗುವ ಮುಂಗಡ" : "Refundable Advance"}
+              </span>
+              <span className="font-mono font-bold tabular-nums text-foreground">
+                {activeDeposit > 0 ? (
+                  fp(activeDeposit)
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-primary">
+                    <Check className="h-3.5 w-3.5" /> ₹0
+                  </span>
+                )}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-border pt-2.5 text-base font-extrabold">
+              <span className="text-foreground">
+                {locale === "kn" ? "ಪಡೆಯುವಾಗ ಕೊಡುವ ಒಟ್ಟು ಹಣ" : "Total Due on Pickup"}
+              </span>
+              <span className="font-mono text-lg tabular-nums text-primary">
+                {fp(totalDueOnPickup)}
+              </span>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={() => setIsBookingSheetOpen(true)}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-xs font-bold text-white shadow-md transition hover:brightness-110 active:scale-[0.98]"
+            className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-base font-extrabold text-primary-foreground shadow-md transition hover:bg-[#2E7D32] active:scale-[0.98] cursor-pointer"
           >
-            <span>Book Now & Reserve</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="mt-2 flex w-full items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition"
-          >
-            Or add to cart for multiple items
+            <span>{locale === "kn" ? "ಈ ಉಪಕರಣ ಬುಕ್ ಮಾಡಿ" : "Book This Tool"}</span>
+            <ArrowRight className="h-5 w-5" />
           </button>
         </div>
 
-        {/* ── Mobile Instant Booking Bottom Sheet ───────────── */}
+        {/* ── 2-Step Booking Bottom Sheet ──────────────────────────────── */}
         <BookingBottomSheet
           isOpen={isBookingSheetOpen}
           onClose={() => setIsBookingSheetOpen(false)}

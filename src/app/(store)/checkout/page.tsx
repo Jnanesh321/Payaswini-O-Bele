@@ -265,8 +265,8 @@ export default function CheckoutPage() {
               </div>
             )}
             <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
-              <span>Security Deposit</span>
-              <span>₹0 (Zero Deposit)</span>
+              <span>Refundable Advance</span>
+              <span>₹0</span>
             </div>
             {deliveryType === "delivery" && (
               <div className="flex justify-between">

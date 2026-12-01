@@ -53,36 +53,40 @@ interface LiveTrackingConsoleProps {
   isRefreshing?: boolean
 }
 
-// 5 Core milestones mirroring Zomato/Swiggy logistics stages
+// Simple 3-step visual progress for farmers
 const TRACKING_STEPS = [
   {
-    id: "CONFIRMED",
-    label: "Confirmed",
-    description: "Order accepted",
-    states: ["REQUESTED", "OWNER_PENDING", "OWNER_ACCEPTED", "OPERATOR_PENDING", "OPERATOR_ASSIGNED", "OPERATOR_ACCEPTED"],
+    id: "OWNER_AGREED",
+    label: "Owner Agreed (ಮಾಲೀಕರು ಒಪ್ಪಿದ್ದಾರೆ)",
+    description: "Ready to pick up from owner",
+    states: [
+      "REQUESTED",
+      "OWNER_PENDING",
+      "OWNER_ACCEPTED",
+      "OPERATOR_PENDING",
+      "OPERATOR_ASSIGNED",
+      "OPERATOR_ACCEPTED",
+    ],
   },
   {
-    id: "TOOL_PICKED",
-    label: "Tool Collected",
-    description: "Picked from owner",
-    states: ["FETCHING_TOOL", "TOOL_COLLECTED"],
+    id: "TOOL_PICKED_UP",
+    label: "Tool Picked Up (ಉಪಕರಣ ಪಡೆಯಲಾಗಿದೆ)",
+    description: "In use on the farm",
+    states: [
+      "FETCHING_TOOL",
+      "TOOL_COLLECTED",
+      "TRAVELLING_TO_FARM",
+      "ARRIVED",
+      "WORK_STARTED",
+      "WORK_PAUSED",
+      "WORK_RESUMED",
+      "WORK_COMPLETED",
+    ],
   },
   {
-    id: "DISPATCHED",
-    label: "On The Way",
-    description: "Travelling to farm",
-    states: ["TRAVELLING_TO_FARM", "ARRIVED"],
-  },
-  {
-    id: "WORKING",
-    label: "Work in Progress",
-    description: "Operating in field",
-    states: ["WORK_STARTED", "WORK_PAUSED", "WORK_RESUMED", "WORK_COMPLETED"],
-  },
-  {
-    id: "COMPLETED",
-    label: "Closed",
-    description: "Inspected & returned",
+    id: "TOOL_RETURNED",
+    label: "Tool Returned (ಉಪಕರಣ ಹಿಂತಿರುಗಿಸಲಾಗಿದೆ)",
+    description: "Returned & advance settled",
     states: ["RETURNING_TOOL", "TOOL_RETURNED", "INSPECTION", "COMPLETED"],
   },
 ]

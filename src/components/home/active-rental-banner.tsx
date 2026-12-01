@@ -24,67 +24,67 @@ function getStatusDisplay(status: string, locale: string) {
     case "REQUESTED":
     case "OWNER_PENDING":
       return {
-        badge: locale === "kn" ? "ಅನುಮೋದನೆ ಬಾಕಿ" : "Awaiting Confirmation",
+        badge: locale === "kn" ? "ಮಾಲೀಕರ ಒಪ್ಪಿಗೆ ಬಾಕಿ" : "Waiting for Owner",
         color: "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30",
         dot: "bg-amber-500",
-        headline: locale === "kn" ? "ಮಾಲೀಕರ ಅನುಮೋದನೆ ನಿರೀಕ್ಷಿಸಲಾಗುತ್ತಿದೆ" : "Owner Review in Progress",
+        headline: locale === "kn" ? "ಮಾಲೀಕರು ಒಪ್ಪಿಗೆ ನೀಡುತ್ತಿದ್ದಾರೆ" : "Waiting for Owner to Agree",
       }
     case "OWNER_ACCEPTED":
     case "OPERATOR_PENDING":
       return {
-        badge: locale === "kn" ? "ಆಪರೇಟರ್ ನಿಯೋಜನೆ" : "Assigning Operator",
+        badge: locale === "kn" ? "ಮಾಲೀಕರು ಒಪ್ಪಿದ್ದಾರೆ" : "Owner Agreed",
         color: "bg-blue-500/20 text-blue-800 dark:text-blue-300 border-blue-500/30",
         dot: "bg-blue-500",
-        headline: locale === "kn" ? "ತರಬೇತಿ ಹೊಂದಿದ ಆಪರೇಟರ್ ನಿಯೋಜಿಸಲಾಗುತ್ತಿದೆ" : "Matching Certified Operator",
+        headline: locale === "kn" ? "ಮಾಲೀಕರು ಒಪ್ಪಿದ್ದಾರೆ — ಪಡೆಯಲು ಸಿದ್ಧ" : "Owner Agreed — Ready for Pickup",
       }
     case "OPERATOR_ASSIGNED":
     case "OPERATOR_ACCEPTED":
       return {
-        badge: locale === "kn" ? "ಆಪರೇಟರ್ ಸಿದ್ಧ" : "Operator Assigned",
+        badge: locale === "kn" ? "ಮಾಲೀಕರು ಒಪ್ಪಿದ್ದಾರೆ" : "Owner Agreed",
         color: "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/30",
         dot: "bg-emerald-500",
-        headline: locale === "kn" ? "ಆಪರೇಟರ್ ಉಪಕರಣ ಪಡೆಯಲು ಸಿದ್ಧರಾಗಿದ್ದಾರೆ" : "Ready for Equipment Pickup",
+        headline: locale === "kn" ? "ಉಪಕರಣ ಪಡೆಯಲು ಸಿದ್ಧವಾಗಿದೆ" : "Ready to Pick Up Tool",
       }
     case "FETCHING_TOOL":
     case "TOOL_COLLECTED":
       return {
-        badge: locale === "kn" ? "ಉಪಕರಣ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ" : "Tool Collected",
+        badge: locale === "kn" ? "ಉಪಕರಣ ಪಡೆಯಲಾಗಿದೆ" : "Tool Picked Up",
         color: "bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border-indigo-500/30",
         dot: "bg-indigo-500",
-        headline: locale === "kn" ? "ಉಪಕರಣ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ — ನಿಮ್ಮ ಜಮೀನಿಗೆ ಸಾಗಿಸಲಾಗುತ್ತಿದೆ" : "Equipment Collected — In Transit",
+        headline: locale === "kn" ? "ಉಪಕರಣ ಪಡೆಯಲಾಗಿದೆ" : "Tool Picked Up",
       }
     case "TRAVELLING_TO_FARM":
       return {
-        badge: locale === "kn" ? "ಆಪರೇಟರ್ ಮಾರ್ಗದಲ್ಲಿದ್ದಾರೆ" : "Operator En Route",
+        badge: locale === "kn" ? "ತೋಟಕ್ಕೆ ಬರುತ್ತಿದ್ದಾರೆ" : "On the Way",
         color: "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30",
         dot: "bg-amber-500 animate-pulse",
-        headline: locale === "kn" ? "ಆಪರೇಟರ್ ನಿಮ್ಮ ಜಮೀನಿಗೆ ಪ್ರಯಾಣಿಸುತ್ತಿದ್ದಾರೆ" : "Operator Travelling to Your Farm",
+        headline: locale === "kn" ? "ನಿಮ್ಮ ತೋಟಕ್ಕೆ ಬರುತ್ತಿದ್ದಾರೆ" : "On the Way to Your Farm",
       }
     case "ARRIVED":
     case "WORK_STARTED":
     case "WORK_RESUMED":
       return {
-        badge: locale === "kn" ? "ಕೆಲಸ ಪ್ರಗತಿಯಲ್ಲಿದೆ" : "Work in Progress",
+        badge: locale === "kn" ? "ಉಪಕರಣ ಪಡೆಯಲಾಗಿದೆ" : "Tool Picked Up",
         color: "bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 border-emerald-600/30",
         dot: "bg-emerald-600 animate-ping",
-        headline: locale === "kn" ? "ಕೃಷಿ ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ" : "Field Work in Progress",
+        headline: locale === "kn" ? "ಕೃಷಿ ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ" : "Work in Progress",
       }
     case "WORK_COMPLETED":
     case "RETURNING_TOOL":
     case "TOOL_RETURNED":
     case "INSPECTION":
       return {
-        badge: locale === "kn" ? "ಪರಿಶೀಲನೆ ಹಂತ" : "Inspection & Return",
+        badge: locale === "kn" ? "ಉಪಕರಣ ಹಿಂತಿರುಗಿಸಲಾಗಿದೆ" : "Tool Returned",
         color: "bg-teal-500/20 text-teal-800 dark:text-teal-300 border-teal-500/30",
         dot: "bg-teal-500",
-        headline: locale === "kn" ? "ಉಪಕರಣ ಮರಳಿಸಲಾಗಿದೆ — ಠೇವಣಿ ಮರುಪಾವತಿ ಪ್ರಕ್ರಿಯೆ" : "Tool Returned — Deposit Processing",
+        headline: locale === "kn" ? "ಉಪಕರಣ ಹಿಂತಿರುಗಿಸಲಾಗಿದೆ" : "Tool Returned — Refundable Advance Settling",
       }
     default:
       return {
-        badge: locale === "kn" ? "ಸಕ್ರಿಯ ಬಾಡಿಗೆ" : "Active Rental",
+        badge: locale === "kn" ? "ನಿಮ್ಮ ಬುಕಿಂಗ್" : "Your Booking",
         color: "bg-primary/20 text-primary border-primary/30",
         dot: "bg-primary",
-        headline: locale === "kn" ? "ಚಾಲ್ತಿಯಲ್ಲಿರುವ ಬಾಡಿಗೆ ಸೇವೆ" : "Ongoing Rental Service",
+        headline: locale === "kn" ? "ಚಾಲ್ತಿಯಲ್ಲಿರುವ ಬುಕಿಂಗ್" : "Ongoing Booking",
       }
   }
 }
@@ -102,7 +102,7 @@ export function ActiveRentalBanner({ booking, locale = "en" }: ActiveRentalBanne
         eta={display.headline}
         toolName={booking.toolName}
         orderId={booking.bookingRef || `#${booking.id.slice(-6)}`}
-        showTriggerLabel={locale === "kn" ? "ಸಕ್ರಿಯ ಬಾಡಿಗೆ ವಿವರ" : "View Live Dispatch"}
+        showTriggerLabel={locale === "kn" ? "ವಿವರ ನೋಡಿ" : "Check Progress"}
         onClick={() => router.push(`/orders/${booking.id}`)}
       />
     </div>

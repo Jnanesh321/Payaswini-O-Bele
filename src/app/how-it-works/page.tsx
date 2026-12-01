@@ -9,20 +9,20 @@ const steps = [
   {
     icon: Search,
     step: "1",
-    title: "Choose Your Tool",
-    desc: "Browse our catalog of farming tools including carbon fiber poles, sprayers, tillers, and more. Each tool has detailed specs, images, and real reviews from farmers in your area.",
+    title: "Pick a Tool Near You",
+    desc: "See farm tools available near your village including harvesting poles, sprayers, tillers, and more with clear daily rent.",
   },
   {
     icon: Calendar,
     step: "2",
-    title: "Pick Rental Period",
-    desc: "Choose your rental dates. We offer flexible periods from 1 day to 1 month. Longer rentals get bigger discounts — save up to 20% on monthly rentals.",
+    title: "Pick Your Dates",
+    desc: "Choose your start date and number of days. Book in two taps.",
   },
   {
     icon: IndianRupee,
     step: "3",
-    title: "Secure Payment",
-    desc: "Pay securely via UPI (GPay, PhonePe, PayTM), Netbanking, or Credit/Debit Card. Your security deposit is fully refundable upon safe return of the tool.",
+    title: "Pay Cash When You Take It",
+    desc: "Inspect the tool and pay cash when you pick it up (or pay via UPI). Any refundable advance is returned when you bring the tool back.",
   },
   {
     icon: Truck,

@@ -1,13 +1,11 @@
 "use client"
 
-import { ReactNode, useState, useEffect } from "react"
+import { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Compass, CalendarDays, ShoppingBag, User, Tractor } from "lucide-react"
+import { CalendarDays, PlusCircle, Tractor, User } from "lucide-react"
 import { CapabilitySwitcher } from "@/components/layout/capability-switcher"
 import { AppLogo } from "@/components/ui/app-logo"
-import { useCartStore } from "@/store/cart"
-import { useMounted } from "@/hooks/use-mounted"
 
 interface FarmerShellProps {
   children: ReactNode
@@ -18,11 +16,10 @@ interface FarmerShellProps {
 }
 
 const tabs = [
-  { id: "explore", href: "/", label: "Explore", icon: Compass },
-  { id: "tools", href: "/tools", label: "Catalog", icon: Tractor },
-  { id: "rentals", href: "/dashboard", label: "Bookings", icon: CalendarDays },
-  { id: "cart", href: "/cart", label: "Cart", icon: ShoppingBag, badge: true },
-  { id: "profile", href: "/dashboard#account", label: "Account", icon: User },
+  { id: "tools", href: "/", label: "Tools", icon: Tractor },
+  { id: "lend", href: "/owner/add-tool", label: "Lend", icon: PlusCircle },
+  { id: "bookings", href: "/dashboard", label: "Bookings", icon: CalendarDays },
+  { id: "account", href: "/account", label: "Account", icon: User },
 ]
 
 export function FarmerShell({
@@ -33,26 +30,12 @@ export function FarmerShell({
   headerRight,
 }: FarmerShellProps) {
   const pathname = usePathname()
-  const itemCount = useCartStore((s) => s.getItemCount())
-  const mounted = useMounted()
-  const [isAccountHash, setIsAccountHash] = useState(false)
-
-  useEffect(() => {
-    const checkHash = () => {
-      setIsAccountHash(typeof window !== "undefined" && window.location.hash === "#account")
-    }
-    checkHash()
-    window.addEventListener("hashchange", checkHash)
-    return () => window.removeEventListener("hashchange", checkHash)
-  }, [pathname])
 
   const activeTab =
-    pathname === "/" ? "explore"
-    : pathname.startsWith("/tools") ? "tools"
-    : pathname.startsWith("/cart") || pathname.startsWith("/checkout") ? "cart"
-    : pathname === "/dashboard" && isAccountHash ? "profile"
-    : pathname === "/dashboard" ? "rentals"
-    : "profile"
+    pathname === "/" || pathname.startsWith("/tools") ? "tools"
+    : pathname.startsWith("/owner") ? "lend"
+    : pathname === "/dashboard" || pathname.startsWith("/orders") ? "bookings"
+    : "account"
 
   return (
     <div className="min-h-screen bg-background px-0 sm:px-4 sm:py-6">
@@ -91,13 +74,12 @@ export function FarmerShell({
         <nav className="flex shrink-0 items-stretch border-t border-border bg-card/95 pb-safe pt-1">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id
-            const showBadge = tab.badge && mounted && itemCount > 0
 
             return (
               <Link
                 key={tab.id}
                 href={tab.href}
-                className="relative flex flex-1 flex-col items-center gap-0.5 pt-2.5"
+                className="relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-1.5"
               >
                 <span className="relative">
                   <tab.icon
@@ -105,14 +87,9 @@ export function FarmerShell({
                     strokeWidth={isActive ? 2.2 : 1.8}
                     className={isActive ? "text-primary" : "text-muted-foreground"}
                   />
-                  {showBadge && (
-                    <span className="absolute -right-2.5 -top-1 flex min-w-3.5 items-center justify-center rounded-full bg-accent px-1 py-px text-[8px] font-bold text-white">
-                      {itemCount > 9 ? "9+" : itemCount}
-                    </span>
-                  )}
                 </span>
                 <span
-                  className={`text-[10px] font-semibold ${
+                  className={`text-[11px] font-semibold ${
                     isActive ? "text-primary" : "text-muted-foreground"
                   }`}
                 >

@@ -8,7 +8,7 @@ export default async function ToolsPage() {
   const t = await getTranslations("tools")
   return (
     <FarmerShell
-      eyebrow="Machinery Catalog"
+      eyebrow="Tools Near You"
       title={t("title")}
       subtitle={t("subtitle")}
     >
