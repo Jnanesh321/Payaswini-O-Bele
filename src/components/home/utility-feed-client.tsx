@@ -195,35 +195,35 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
   }, [initialTools, activeCategory, searchQuery, selectedLocation])
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-28 md:pb-12">
+    <div className="min-h-screen w-full overflow-x-hidden bg-background text-foreground pb-28 md:pb-12">
       {/* ── 1. Clean Top Bar (Sticky + pt-safe) ────────────────────────── */}
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md pt-safe shadow-xs">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-1.5 sm:gap-2.5 px-3 sm:px-4 py-2.5">
           {/* O~Bele Logo Mark */}
           <Link href="/" className="shrink-0 flex items-center" aria-label="O Bele Home">
-            <AppLogo width={104} height={36} className="h-8 w-auto" priority />
+            <AppLogo width={96} height={34} className="h-7 sm:h-8 w-auto" priority />
           </Link>
 
           {/* Compact Village / Area Selector Pill */}
           <button
             type="button"
             onClick={() => setIsLocationSheetOpen(true)}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-left transition hover:border-primary/60 active:scale-97"
+            className="flex min-h-[42px] min-w-0 flex-1 max-w-[155px] sm:max-w-[220px] items-center justify-center gap-1 rounded-full border border-border bg-background px-2.5 py-1.5 text-left transition hover:border-primary/60 active:scale-97"
           >
-            <MapPin className="h-4 w-4 shrink-0 text-primary" />
-            <span className="max-w-[130px] sm:max-w-[200px] truncate text-xs sm:text-sm font-bold text-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+            <span className="truncate text-xs sm:text-sm font-bold text-foreground">
               {locale === "kn" ? selectedLocation.nameKn : selectedLocation.name}
             </span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           </button>
 
           {/* Right Controls: Language, Theme Toggle, Profile/Login */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={toggleLanguage}
               title={locale === "kn" ? "Switch to English" : "ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಿ"}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-border bg-background px-2.5 text-xs font-bold text-foreground hover:bg-muted active:scale-95 transition"
+              className="flex h-10 min-w-[40px] items-center justify-center rounded-xl border border-border bg-background px-2 text-xs font-bold text-foreground hover:bg-muted active:scale-95 transition"
             >
               {locale === "kn" ? "EN" : "ಕನ್ನಡ"}
             </button>
@@ -233,7 +233,7 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
             {status === "authenticated" && session?.user ? (
               <Link
                 href="/account"
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-primary/10 px-3 text-xs font-bold text-primary hover:bg-primary/15 active:scale-95 transition"
+                className="flex h-10 min-w-[40px] items-center justify-center gap-1.5 rounded-xl border border-border bg-primary/10 px-2.5 sm:px-3 text-xs font-bold text-primary hover:bg-primary/15 active:scale-95 transition"
                 aria-label={locale === "kn" ? "ಖಾತೆ" : "Account"}
               >
                 <User className="h-4 w-4 shrink-0" />
@@ -244,7 +244,7 @@ export function UtilityFeedClient({ initialTools, activeBooking }: UtilityFeedCl
             ) : (
               <Link
                 href="/login"
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-foreground hover:bg-[#2E7D32] active:scale-95 transition"
+                className="flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl bg-primary px-2.5 sm:px-3.5 text-xs font-bold text-primary-foreground hover:bg-[#2E7D32] active:scale-95 transition"
               >
                 <User className="h-4 w-4 shrink-0" />
                 <span>{locale === "kn" ? "ಲಾಗಿನ್" : "Login"}</span>
